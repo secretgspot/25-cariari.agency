@@ -33,6 +33,8 @@
 	const displayRent = $derived(formatPrice(property.rent));
 
 	const siteName = $derived(page.data.siteSettings?.site_name || 'Cariari Agency');
+	let innerWidth = $state(0);
+	const isMobile = $derived(innerWidth > 0 && innerWidth <= 580);
 
 	// Share handling with Web Share API and clipboard fallback
 	let shareCopied = $state(false);
@@ -164,6 +166,8 @@
 	});
 </script>
 
+<svelte:window bind:innerWidth />
+
 <svelte:head>
 	<title>{pageTitle}</title>
 	<meta name="description" content={metaDescription} />
@@ -223,29 +227,29 @@
 		</LinkButton>
 
 		<div class="utility-actions">
-			<Button href="/{property.id}/print?qr" size="small" shadow title="Print property brochure">
+			<Button href="/{property.id}/print?qr" size={isMobile ? 'icon' : 'small'} shadow title="Print property brochure">
 				{#snippet icon()}
 					<Icon kind="receipt" size="18" />
 				{/snippet}
-				<span class="btn-text">Print Brochure</span>
+				Print Brochure
 			</Button>
-			<Button type="button" size="small" shadow onclick={handleShare} title="Share property">
+			<Button type="button" size={isMobile ? 'icon' : 'small'} shadow onclick={handleShare} title="Share property">
 				{#snippet icon()}
 					<Icon kind="send" size="18" />
 				{/snippet}
-				<span class="btn-text">{shareCopied ? 'Link Copied!' : 'Share'}</span>
+				{shareCopied ? 'Link Copied!' : 'Share'}
 			</Button>
 			{#if isAdmin}
 				<Button
 					href="/{property.id}/edit"
-					size="small"
+					size={isMobile ? 'icon' : 'small'}
 					shadow
 					class="admin-badge-btn"
 					title="Edit listing in Admin">
 					{#snippet icon()}
 						<Icon kind="edit" size="18" />
 					{/snippet}
-					<span class="btn-text">Edit Listing</span>
+					Edit Listing
 				</Button>
 			{/if}
 		</div>
@@ -567,12 +571,6 @@
 		&:hover {
 			border-color: var(--warning) !important;
 			background: rgba(230, 110, 0, 0.15) !important;
-		}
-	}
-
-	@media (max-width: 580px) {
-		.btn-text {
-			display: none;
 		}
 	}
 

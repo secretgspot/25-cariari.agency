@@ -159,9 +159,12 @@
 	<title>{page.data.siteSettings?.site_name || 'Cariari Agency'}{page.data.siteSettings?.site_tagline ? ` - ${page.data.siteSettings.site_tagline}` : ''}</title>
 </svelte:head>
 
-{#if navigating.to && navigating.to.url.pathname !== page.url.pathname && !loading}
-	<LogoSvg animate={true} kind="gold" fixed invert />
-{/if}
+<LogoSvg
+	animate={Boolean(navigating.to && navigating.to.url.pathname !== page.url.pathname && !loading)}
+	kind="gold"
+	fixed
+	invert
+/>
 
 <main class="app-shell">
 	<section class="map-zone" class:has-selection={Boolean(selectedProperty)}>
