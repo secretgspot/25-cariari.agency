@@ -7,10 +7,11 @@
 	import { LinkButton } from '#lib/buttons/index.js';
 
 	let { data, form } = $props();
+	const siteName = $derived(page.data.siteSettings?.site_name || 'Cariari Agency');
 </script>
 
 <svelte:head>
-	<title>About Cariari Agency</title>
+	<title>About {siteName}</title>
 </svelte:head>
 
 {#if !navigating.complete}
@@ -44,7 +45,7 @@
 	</p>
 
 	<blockquote>
-		<i>— Cariari.Agency</i>
+		<i>— {siteName}</i>
 	</blockquote>
 
 	<Contact {form} />

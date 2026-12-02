@@ -23,7 +23,7 @@
 			<span class="nav-text">Properties</span>
 		</LinkButton>
 	{/if}
-	{#if page.url.pathname != '/properties/add'}
+	{#if page.url.pathname != '/properties/add' && (page.data.allow_private_access !== false || page.data.is_admin || page.data.is_agent)}
 		<LinkButton href="/properties/add" underline={false} class="nav-link">
 			<span class="nav-icon"><Icon kind="add" size="27" /></span>
 			<span class="nav-text">Add</span>

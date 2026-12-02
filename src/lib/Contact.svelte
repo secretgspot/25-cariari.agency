@@ -1,5 +1,6 @@
 <script>
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { Button } from '#lib/buttons/index.js';
 
 	let { data, form } = $props();
@@ -7,6 +8,7 @@
 	let sending = $state(false);
 	let success = $state(false);
 	let error = $state(false);
+	const contactPhone = $derived(page.data.siteSettings?.contact_phone || import.meta.env.VITE_PHONE || '');
 </script>
 
 <section class="contact" id="contact">
@@ -20,7 +22,9 @@
 			efficiently and effectively.
 		</p>
 		<footer>
-			<h3 class="gold-text">{import.meta.env.VITE_PHONE}</h3>
+			{#if contactPhone}
+				<h3 class="gold-text">{contactPhone}</h3>
+			{/if}
 		</footer>
 	</div>
 

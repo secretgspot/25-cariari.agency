@@ -1,13 +1,16 @@
 <script>
+	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{ data: import('./$types').PageData }} */
 	let { data } = $props();
+	const siteName = $derived(page.data.siteSettings?.site_name || 'Cariari Agency');
 </script>
 
 <svelte:head>
-	<title>Admin Dashboard | Cariari Agency</title>
+	<title>Admin Dashboard | {siteName}</title>
 </svelte:head>
 
 <Nav fixed />
@@ -20,13 +23,13 @@
 		</div>
 		<h1 class="gold-text">Agency Administration</h1>
 		<p class="header-desc">
-			Welcome to the Cariari Agency central administration hub. Choose a dedicated management console below.
+			Welcome to the {siteName} central administration hub. Choose a dedicated management console below.
 		</p>
 	</header>
 
 	<section class="admin-sections-grid" aria-label="Admin Control Modules">
 		<!-- Section 1: Market Stats & Analytics -->
-		<a href="/admin/stats" class="section-card stats-module">
+		<a href="/admin/stats" class="section-card stats-module" use:tapFeedback>
 			<div class="card-top">
 				<div class="module-icon">
 					<Icon kind="receipt" size="32" />
@@ -53,8 +56,36 @@
 			</div>
 		</a>
 
-		<!-- Section 2: Site & Lead Settings -->
-		<a href="/admin/settings" class="section-card settings-module">
+		<!-- Section 2: User Management -->
+		<a href="/admin/users" class="section-card users-module" use:tapFeedback>
+			<div class="card-top">
+				<div class="module-icon">
+					<Icon kind="login" size="32" />
+				</div>
+				<span class="module-tag">Accounts</span>
+			</div>
+
+			<div class="card-body">
+				<h2>User Management</h2>
+				<p class="module-desc">
+					Create, edit, suspend, or remove agency agents, admins, and private users.
+					Automatically reassigns properties to Admin when an account is deleted.
+				</p>
+			</div>
+
+			<div class="card-footer">
+				<span class="footer-stat">
+					<strong>{data.quickCounts.agencyStaff}</strong> Staff &bull; <strong>{data.quickCounts.totalUsers}</strong> Total
+				</span>
+				<span class="cta-link">
+					<span>Manage Users</span>
+					<span class="arrow">&rarr;</span>
+				</span>
+			</div>
+		</a>
+
+		<!-- Section 3: Site & Lead Settings -->
+		<a href="/admin/settings" class="section-card settings-module" use:tapFeedback>
 			<div class="card-top">
 				<div class="module-icon">
 					<Icon kind="modify" size="32" />
@@ -161,6 +192,12 @@
 	@media (min-width: 720px) {
 		.admin-sections-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.admin-sections-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 

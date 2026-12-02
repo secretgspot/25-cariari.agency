@@ -1,22 +1,29 @@
 /** @type {import('./$types').PageServerLoad} */
 import { AuthApiError } from '@supabase/supabase-js';
-import { redirect, fail } from '@sveltejs/kit';
-// import { isEmpty } from '#lib/utils/validators.js';
+import { redirect, error, fail } from '@sveltejs/kit';
 import { v4 as uuidv4 } from 'uuid'; // For unique file names
+import {
+	canAccessPropertyManagement,
+	getUserRole,
+	isUserSuspended,
+	listAllAuthUsers
+} from '#lib/server/accessControl.js';
+import { getSupabaseAdmin } from '#lib/server/supabaseAdmin.js';
 
 export async function load(event) {
 	const { params, url, locals } = event; // Destructure to get supabaseClient and session
 	const supabaseClient = locals.supabase;
 
-	const { data: { user }, error: authError } = await locals.supabase.auth.getUser();
+	const { user, is_admin: isAdmin, allow_private_access } = await locals.getSession();
 
-	if (authError || !user) {
+	if (!user) {
 		const currentPath = url.pathname;
 		redirect(307, `/login?redirectTo=${currentPath}`);
 	}
 
-	// Determine if the current user is an admin
-	const isAdmin = user.app_metadata.claims_admin
+	if (!canAccessPropertyManagement(user, allow_private_access)) {
+		error(403, 'Property editing is currently restricted to agency agents and administrators.');
+	}
 
 	// console.log('(app)/[id=uuid]/edit/+page.server.js load -> isAdmin:', user.app_metadata.claims_admin);
 	// console.log('(app)/[id=uuid]/edit/+page.server.js load -> user:', user);
@@ -52,13 +59,37 @@ export async function load(event) {
 	const { data: { session } } = await supabaseClient.auth.getSession();
 	const cookies = session?.cookies || [];
 
+	// If Admin, load assignable agency agents & admins for property ownership reassignment
+	let assignableUsers = [];
+	if (isAdmin) {
+		try {
+			const supabaseAdmin = getSupabaseAdmin();
+			const allUsers = await listAllAuthUsers(supabaseAdmin);
+			assignableUsers = allUsers
+				.filter((u) => {
+					const role = getUserRole(u);
+					return (role === 'admin' || role === 'agent') && !isUserSuspended(u);
+				})
+				.map((u) => ({
+					id: u.id,
+					email: u.email,
+					full_name: u.user_metadata?.full_name || '',
+					role: getUserRole(u)
+				}))
+				.sort((a, b) => (a.full_name || a.email).localeCompare(b.full_name || b.email));
+		} catch (e) {
+			console.warn('Could not load assignable users:', e);
+		}
+	}
+
 	return {
 		property,
 		photos: filteredPhotos, // Pass the filtered array
 		currentUserId: user.id, // Pass current user ID for Uploader
 		isAdmin, // Pass isAdmin flag for Uploader
 		user, // Pass the user object
-		cookies // Pass cookies for client auth
+		cookies, // Pass cookies for client auth
+		assignableUsers
 	};
 }
 
@@ -71,10 +102,16 @@ export const actions = {
 		const supabaseClient = locals.supabase;
 		const { id: propertyId } = params; // Get propertyId from params
 
-		const { data: { user }, error: authError } = await locals.supabase.auth.getUser();
-		if (!user || authError) {
+		const { user, is_admin: isAdmin, allow_private_access } = await locals.getSession();
+		if (!user) {
 			// the user is not signed in
 			redirect(307, `/login?redirectTo=${encodeURIComponent(event.url.pathname)}`);
+		}
+		if (!canAccessPropertyManagement(user, allow_private_access)) {
+			return fail(403, {
+				error: true,
+				message: 'Property editing is currently restricted to agency agents and administrators.'
+			});
 		}
 		const userId = user.id; // Get the current user's ID
 
@@ -108,6 +145,11 @@ export const actions = {
 			contact_phone: formData.get('contact_phone'),
 			contact_realtor: formData.get('contact_realtor'),
 		};
+
+		const assignedUserId = formData.get('assigned_user_id');
+		if (isAdmin && typeof assignedUserId === 'string' && assignedUserId.trim()) {
+			propertyUpdates.user_id = assignedUserId.trim();
+		}
 		const propertyLabel = String(propertyUpdates.msl || propertyId)
 			.replace(/[\u0000-\u001f\u007f]/g, ' ')
 			.slice(0, 100);
@@ -145,6 +187,13 @@ export const actions = {
 					message: `Unable to update property, ${resErr.message}`,
 					property,
 				});
+			}
+
+			if (propertyUpdates.user_id) {
+				await getSupabaseAdmin()
+					.from('photos')
+					.update({ user_id: propertyUpdates.user_id })
+					.eq('property_id', propertyId);
 			}
 
 			// 2. Handle photo deletions
@@ -219,11 +268,17 @@ export const actions = {
 
 		const { request, params } = event;
 		const supabaseClient = event.locals.supabase;
-		const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+		const { user, allow_private_access } = await event.locals.getSession();
 
-		if (!user || authError) {
+		if (!user) {
 			// the user is not signed in
 			error(403, { message: 'You need to log in to delete your listing' });
+		}
+		if (!canAccessPropertyManagement(user, allow_private_access)) {
+			return fail(403, {
+				error: true,
+				message: 'Property deletion is currently restricted to agency agents and administrators.'
+			});
 		}
 
 		const formData = await request.formData();
@@ -308,9 +363,15 @@ export const actions = {
 		const { request, locals } = event; // Destructure locals
 		const supabaseClient = locals.supabase;
 
-		const { data: { user }, error: authError } = await locals.supabase.auth.getUser();
-		if (!user || authError) {
+		const { user, allow_private_access } = await locals.getSession();
+		if (!user) {
 			error(403, { message: 'You need to log in to remove your listing' });
+		}
+		if (!canAccessPropertyManagement(user, allow_private_access)) {
+			return fail(403, {
+				error: true,
+				message: 'Property management is currently restricted to agency agents and administrators.'
+			});
 		}
 
 		const formData = await request.formData();

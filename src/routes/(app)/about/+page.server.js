@@ -3,6 +3,7 @@ import transporter from "#lib/utils/emailSetup.server.js";
 import { createContactEmail } from '#lib/utils/emailTemplates.server.js';
 import { applyRateLimit } from '#lib/utils/rateLimit.js';
 import { isValidEmail, readTextField } from '#lib/utils/formFields.server.js';
+import { getSiteSettings } from '#lib/server/siteSettings.js';
 import { fail } from '@sveltejs/kit';
 
 /** @type {import('./$types').PageServerLoad} */
@@ -11,7 +12,7 @@ export async function load() {
 };
 
 export const actions = {
-	default: async ({ request }) => {
+	default: async ({ request, locals }) => {
 		let senderName = 'unknown';
 		let senderEmail = 'unknown';
 
@@ -45,9 +46,15 @@ export const actions = {
 				return fail(400, { error: true, message: 'Please provide a valid name and email address.' });
 			}
 
+			const siteSettings = await getSiteSettings(locals?.supabase);
+			const recipientEmail =
+				siteSettings.contact_email && isValidEmail(siteSettings.contact_email)
+					? siteSettings.contact_email
+					: VITE_GOOGLE_EMAIL;
+
 			const message = {
-				from: VITE_GOOGLE_EMAIL,
-				to: VITE_GOOGLE_EMAIL,
+				from: VITE_GOOGLE_EMAIL ? `${siteSettings.site_name} <${VITE_GOOGLE_EMAIL}>` : recipientEmail,
+				to: recipientEmail,
 				...createContactEmail({ name, email, message: body }),
 			};
 

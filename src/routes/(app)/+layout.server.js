@@ -3,11 +3,11 @@
 import { redirect, error, fail } from '@sveltejs/kit';
 
 export async function load(event) {
-	const { data: { user }, error: authError } = await event.locals.supabase.auth.getUser();
+	const { user, is_admin, is_agent, allow_private_access } = await event.locals.getSession();
 
-	if (!user || authError) {
+	if (!user) {
 		console.log('(app)/+layout.server: no authenticated user detected 👎');
-		return {};
+		return { allow_private_access };
 	}
 
 	// Get auth cookies for client
@@ -15,15 +15,14 @@ export async function load(event) {
 	const cookies = session?.cookies || [];
 
 	/////// SANITY CHECK ////////
-	const is_admin = user.app_metadata?.claims_admin || false;
 	console.log('(app)/+layout.server: authenticated user detected 👍');
-	console.log(`${is_admin ? '🔥' : '👻'}👤: ${user.id} 🌐${event.url.pathname}`);
+	console.log(`${is_admin ? '🔥' : is_agent ? '💼' : '👻'}👤: ${user.id} 🌐${event.url.pathname}`);
 
 	return {
 		user,
 		is_admin,
+		is_agent,
+		allow_private_access,
 		cookies
 	}
-
-	return {};
 }

@@ -1,4 +1,6 @@
 import { redirect, error } from '@sveltejs/kit';
+import { getSupabaseAdmin } from '#lib/server/supabaseAdmin.js';
+import { getUserRole, listAllAuthUsers } from '#lib/server/accessControl.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load(event) {
@@ -32,12 +34,27 @@ export async function load(event) {
 		console.warn('Inquiries count head query warning:', e);
 	}
 
+	let userCount = 0;
+	let agentCount = 0;
+	try {
+		const users = await listAllAuthUsers(getSupabaseAdmin());
+		userCount = users.length;
+		agentCount = users.filter((u) => {
+			const r = getUserRole(u);
+			return r === 'agent' || r === 'admin';
+		}).length;
+	} catch (e) {
+		console.warn('User count lookup warning:', e);
+	}
+
 	return {
 		user,
 		is_admin: true,
 		quickCounts: {
 			activeProperties: propertyCount ?? 0,
-			totalInquiries: inquiryCount
+			totalInquiries: inquiryCount,
+			totalUsers: userCount,
+			agencyStaff: agentCount
 		}
 	};
 }

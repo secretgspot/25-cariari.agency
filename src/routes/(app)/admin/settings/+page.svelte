@@ -1,10 +1,12 @@
 <script>
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Toggle from '#lib/Toggle.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import { addToast } from '#lib/toasts/index.js';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
 	let { data, form } = $props();
@@ -48,12 +50,10 @@
 	});
 
 	let saving = $state(false);
-	let statusMessage = $state('');
-	let statusType = $state(''); // 'success' | 'error' | ''
 </script>
 
 <svelte:head>
-	<title>Admin Settings | Cariari Agency</title>
+	<title>Admin Settings | {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 </svelte:head>
 
 <Nav fixed />
@@ -61,7 +61,7 @@
 <main class="settings-page">
 	<header class="page-header">
 		<nav class="admin-breadcrumb" aria-label="Breadcrumb">
-			<a href="/admin" class="breadcrumb-link">
+			<a href="/admin" class="breadcrumb-link" use:tapFeedback>
 				<Icon kind="icon_arrow_left" size="16" />
 				<span>Admin Hub</span>
 			</a>
@@ -75,46 +75,31 @@
 		</p>
 	</header>
 
-	{#if statusMessage}
-		<div class="feedback-banner {statusType}" role="alert">
-			<span class="feedback-icon">{statusType === 'success' ? '✓' : '⚠️'}</span>
-			<p>{statusMessage}</p>
-		</div>
-	{/if}
-
 	<form
 		method="POST"
 		class="settings-form"
 		use:enhance={() => {
 			saving = true;
-			statusMessage = '';
-			statusType = '';
 
 			return async ({ result, update }) => {
 				await update({ reset: false });
 				saving = false;
 
 				if (result.type === 'success') {
-					statusType = 'success';
-					statusMessage = result.data?.message || 'Settings saved successfully';
 					addToast({
-						message: 'Settings saved successfully',
+						message: result.data?.message || 'Settings saved successfully',
 						type: 'success',
 						timeout: 2500
 					});
 				} else if (result.type === 'failure') {
-					statusType = 'error';
-					statusMessage = result.data?.error || 'Failed to save settings. Please check the values.';
 					addToast({
-						message: statusMessage,
+						message: result.data?.error || 'Failed to save settings. Please check the values.',
 						type: 'error',
 						timeout: 4000
 					});
 				} else if (result.type === 'error') {
-					statusType = 'error';
-					statusMessage = 'An unexpected server error occurred.';
 					addToast({
-						message: statusMessage,
+						message: 'An unexpected server error occurred.',
 						type: 'error',
 						timeout: 4000
 					});
@@ -371,15 +356,15 @@
 
 				<div class="toggle-item">
 					<div class="toggle-item-info">
-						<label for="enable_registration" class="toggle-title">Allow Realtor Registration</label>
+						<label for="enable_registration" class="toggle-title">Allow Private / Anon Login &amp; Posting</label>
 						<p class="toggle-description">
-							Enables new realtors to register accounts to list properties.
+							When ON, private/anonymous users can sign in via email OTP and post or edit their own properties. When OFF, login and property management are exclusive to Agency Agents and Admins.
 						</p>
 					</div>
 					<Toggle
 						name="enable_registration"
 						bind:checked={settings.enable_registration}
-						label={settings.enable_registration ? 'Allowed' : 'Disabled'}
+						label={settings.enable_registration ? 'Public' : 'Agency Only'}
 						kind="flip"
 						colored
 						on="ON"
@@ -470,29 +455,6 @@
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
-	}
-
-	.feedback-banner {
-		display: flex;
-		align-items: center;
-		gap: var(--size-3);
-		padding: var(--size-3) var(--size-4);
-		border-radius: var(--radius-2);
-		margin-bottom: var(--size-5);
-		font-weight: 500;
-		animation: fadeIn 0.25s ease;
-
-		&.success {
-			background: rgba(46, 125, 50, 0.15);
-			border: 1px solid var(--success);
-			color: var(--success);
-		}
-
-		&.error {
-			background: rgba(211, 47, 47, 0.15);
-			border: 1px solid var(--error);
-			color: var(--error);
-		}
 	}
 
 	.settings-form {

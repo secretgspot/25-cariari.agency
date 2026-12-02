@@ -2,18 +2,22 @@
 import { AuthApiError } from '@supabase/supabase-js';
 import { redirect, error, fail } from '@sveltejs/kit';
 import { pad } from '#lib/utils/formatters.js';
-// import { isEmpty } from '#lib/utils/validators.js';
-// import { v4 as uuidv4 } from 'uuid'; // For unique file names
-// You'll need to install uuid: npm install uuid
+import {
+	canAccessPropertyManagement,
+	getAllowPrivateAccess,
+	isAgentOrAdmin
+} from '#lib/server/accessControl.js';
 
 export async function load(event) {
-	const { params, route } = event;
-
 	const supabaseClient = event.locals.supabase;
-	const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+	const { user, allow_private_access } = await event.locals.getSession();
 
-	if (authError || !user) {
+	if (!user) {
 		redirect(307, '/login?redirectTo=/properties/add');
+	}
+
+	if (!canAccessPropertyManagement(user, allow_private_access)) {
+		error(403, 'Property posting is currently restricted to agency agents and administrators.');
 	}
 
 	const getMsl = async () => {
@@ -44,9 +48,18 @@ export async function load(event) {
 		return `CR-${pad(nextMslNumber, 3)}`;
 	}
 
+	const agentDefaults = isAgentOrAdmin(user)
+		? {
+				contact_realtor: user.user_metadata?.full_name || '',
+				contact_email: user.email || '',
+				contact_phone: user.user_metadata?.phone || ''
+			}
+		: null;
+
 	return {
 		msl: await getMsl(),
-		user // Pass the user to the client for currentUserId in Uploader
+		user, // Pass the user to the client for currentUserId in Uploader
+		agentDefaults
 	};
 };
 
@@ -56,10 +69,23 @@ export const actions = {
 		const { request, locals } = event; // Destructure locals to get supabaseClient
 		const supabaseClient = locals.supabase;
 
-		const { data: { user }, error: authError } = await locals.supabase.auth.getUser();
-		if (!user || authError) {
+		let user = null;
+		let allow_private_access = true;
+		if (typeof locals.getSession === 'function') {
+			({ user, allow_private_access } = await locals.getSession());
+		} else {
+			const { data: { user: authUser }, error: authError } = await supabaseClient.auth.getUser();
+			user = authError ? null : authUser;
+			allow_private_access = await getAllowPrivateAccess(supabaseClient);
+		}
+		if (!user) {
 			// The user is not signed in
 			redirect(307, '/login?redirectTo=/properties/add'); // Redirect if not logged in
+		}
+		if (!canAccessPropertyManagement(user, allow_private_access)) {
+			return fail(403, {
+				error: 'Property posting is currently restricted to agency agents and administrators.'
+			});
 		}
 		const userId = user.id; // Get the current user's ID
 

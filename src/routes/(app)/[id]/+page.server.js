@@ -139,10 +139,11 @@ export const actions = {
 		try {
 			const { data: settings } = await supabaseClient
 				.from('site_settings')
-				.select('forward_inquiries_to_realtor, contact_email, default_agent_email')
+				.select('site_name, forward_inquiries_to_realtor, contact_email, default_agent_email')
 				.eq('id', 1)
 				.single();
 
+			const siteName = settings?.site_name || 'Cariari Agency';
 			const forwardToRealtor = settings?.forward_inquiries_to_realtor === true;
 
 			if (forwardToRealtor) {
@@ -155,7 +156,7 @@ export const actions = {
 					await new Promise((resolve, reject) => {
 						transporter.sendMail(
 							{
-								from: VITE_GOOGLE_EMAIL || 'Cariari Agency <noreply@cariari.agency>',
+								from: VITE_GOOGLE_EMAIL ? `${siteName} <${VITE_GOOGLE_EMAIL}>` : `${siteName} <noreply@cariari.agency>`,
 								to: agentEmail,
 								...createInquiryEmail({
 									msl: property.msl,
@@ -223,14 +224,14 @@ export const actions = {
 							<p style="margin-bottom: 8px;"><strong>Phone:</strong> <a href="tel:${safePhone}" style="color: #C49A2F; text-decoration: none;">${safePhone}</a></p>
 							<p style="margin-bottom: 8px;"><strong>Message:</strong></p>
 							<div style="background-color: #f8f8f8; border: 1px solid #e0e0e0; padding: 15px; border-radius: 5px; margin-top: 15px; word-wrap: break-word; white-space: pre-wrap;">${safeMessage}</div>
-							<p style="margin-top: 20px; font-size: 14px; color: #777777;">This lead was routed to Agency Admin via Cariari Agency inquiry form (Realtor forwarding disabled).</p>
+							<p style="margin-top: 20px; font-size: 14px; color: #777777;">This lead was routed to Agency Admin via ${escapeHtml(siteName)} inquiry form (Realtor forwarding disabled).</p>
 						</div>
 					`;
 
 					await new Promise((resolve, reject) => {
 						transporter.sendMail(
 							{
-								from: VITE_GOOGLE_EMAIL || 'Cariari Agency <noreply@cariari.agency>',
+								from: VITE_GOOGLE_EMAIL ? `${siteName} <${VITE_GOOGLE_EMAIL}>` : `${siteName} <noreply@cariari.agency>`,
 								to: destinationEmail,
 								subject: adminSubject,
 								text: adminText,

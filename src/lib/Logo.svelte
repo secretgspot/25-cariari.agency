@@ -1,4 +1,6 @@
 <script>
+	import { page } from '$app/state';
+
 	/** @type {{type?: string, color?: string, size?: number, fixed?: boolean}} */
 	let {
 		type = 'regular',
@@ -15,7 +17,7 @@
 	class="logo {color}"
 	src="/logo/logo_{type}_{color}.svg"
 	width={size}
-	alt="Cariari Agency Logo"
+	alt="{page.data.siteSettings?.site_name || 'Cariari Agency'} Logo"
 	loading="eager"
 	{...rest} />
 

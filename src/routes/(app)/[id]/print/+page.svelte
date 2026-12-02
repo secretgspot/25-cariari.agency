@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.property.msl} - Cariari Agency</title>
+	<title>{data.property.msl} - {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 </svelte:head>
 
 {#if !navigating.complete}

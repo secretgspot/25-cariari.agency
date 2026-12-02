@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$app/env/public';
 import { dev } from '$app/env';
+import { getAllowPrivateAccess } from '#lib/server/accessControl.js';
 
 /** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
@@ -29,27 +30,38 @@ export async function handle({ event, resolve }) {
 	 * for example, as part of the load function in src/routes/+layout.ts
 	 */
 	event.locals.getSession = async () => {
-		const {
-			data: { user },
-			error,
-		} = await event.locals.supabase.auth.getUser()
+		const [
+			{
+				data: { user },
+				error,
+			},
+			allow_private_access
+		] = await Promise.all([
+			event.locals.supabase.auth.getUser(),
+			getAllowPrivateAccess(event.locals.supabase)
+		]);
 
 		if (error || !user) {
 			console.log('hooks.server.js: user authentication failed 👎');
 			return {
 				user: null,
 				is_logged_in: false,
-				is_admin: false
+				is_admin: false,
+				is_agent: false,
+				allow_private_access
 			}
 		}
 
 		const is_logged_in = true;
-		const is_admin = user?.app_metadata?.claims_admin || false;
+		const is_admin = Boolean(user?.app_metadata?.claims_admin);
+		const is_agent = Boolean(user?.app_metadata?.claims_agent);
 
 		return {
 			user,
 			is_admin,
+			is_agent,
 			is_logged_in,
+			allow_private_access
 		}
 	}
 

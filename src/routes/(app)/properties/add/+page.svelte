@@ -42,6 +42,9 @@
 		location: {},
 		features: [],
 		photos: [],
+		contact_realtor: untrack(() => data.agentDefaults?.contact_realtor || ''),
+		contact_email: untrack(() => data.agentDefaults?.contact_email || ''),
+		contact_phone: untrack(() => data.agentDefaults?.contact_phone || ''),
 	});
 
 	let newPropertyFiles = $state([]);
@@ -142,7 +145,7 @@
 </script>
 
 <svelte:head>
-	<title>Add property - Cariari Agency</title>
+	<title>Add property - {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 </svelte:head>
 
 {#if !navigating.complete}

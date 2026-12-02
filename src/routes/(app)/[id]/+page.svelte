@@ -2,6 +2,7 @@
 	/** @type {import('./$types').PageData} */
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { Button, LinkButton } from '#lib/buttons/index.js';
 	import LogoSvg from '#lib/LogoSvg.svelte';
 	import Nav from '#lib/Nav.svelte';
 	import Badge from '#lib/Badge.svelte';
@@ -31,11 +32,13 @@
 	const displayPrice = $derived(formatPrice(property.price));
 	const displayRent = $derived(formatPrice(property.rent));
 
+	const siteName = $derived(page.data.siteSettings?.site_name || 'Cariari Agency');
+
 	// Share handling with Web Share API and clipboard fallback
 	let shareCopied = $state(false);
 	async function handleShare() {
 		const shareData = {
-			title: `${property.msl || 'Property'} - Cariari Agency`,
+			title: `${property.msl || 'Property'} - ${siteName}`,
 			text: `Check out ${property.msl || 'this property'} in Cariari, Costa Rica`,
 			url: page.url.href
 		};
@@ -65,7 +68,7 @@
 	}
 
 	// SEO & Schema metadata
-	const pageTitle = $derived(`${property.msl || 'Property'} - Cariari Agency Real Estate`);
+	const pageTitle = $derived(`${property.msl || 'Property'} - ${siteName} Real Estate`);
 	const metaDescription = $derived.by(() => {
 		if (property.description) {
 			const clean = property.description.replace(/\s+/g, ' ').trim();
@@ -80,7 +83,7 @@
 		if (property.land_use) parts.push(property.land_use);
 		if (property.beds) parts.push(`${property.beds} beds`);
 		if (property.baths) parts.push(`${property.baths} baths`);
-		return `Cariari, Costa Rica: ${parts.join(' • ')}. Verified real estate by Cariari Agency.`;
+		return `Cariari, Costa Rica: ${parts.join(' • ')}. Verified real estate by ${siteName}.`;
 	});
 
 	const canonicalUrl = $derived(page.url.href);
@@ -214,25 +217,36 @@
 
 	<!-- Sub-Navigation & Breadcrumb Bar (Between Hero and Gallery) -->
 	<nav class="sub-nav-bar" aria-label="Property navigation">
-		<a href="/" class="back-link">
+		<LinkButton href="/" underline={false} class="back-link">
 			<Icon kind="icon_arrow_left" size="16" />
 			<span>Explore Map</span>
-		</a>
+		</LinkButton>
 
 		<div class="utility-actions">
-			<a href="/{property.id}/print?qr" class="utility-btn" title="Print property brochure">
-				<Icon kind="receipt" size="18" />
+			<Button href="/{property.id}/print?qr" size="small" shadow title="Print property brochure">
+				{#snippet icon()}
+					<Icon kind="receipt" size="18" />
+				{/snippet}
 				<span class="btn-text">Print Brochure</span>
-			</a>
-			<button type="button" class="utility-btn" onclick={handleShare} title="Share property">
-				<Icon kind="send" size="18" />
+			</Button>
+			<Button type="button" size="small" shadow onclick={handleShare} title="Share property">
+				{#snippet icon()}
+					<Icon kind="send" size="18" />
+				{/snippet}
 				<span class="btn-text">{shareCopied ? 'Link Copied!' : 'Share'}</span>
-			</button>
+			</Button>
 			{#if isAdmin}
-				<a href="/{property.id}/edit" class="utility-btn admin-badge-btn" title="Edit listing in Admin">
-					<Icon kind="edit" size="18" />
+				<Button
+					href="/{property.id}/edit"
+					size="small"
+					shadow
+					class="admin-badge-btn"
+					title="Edit listing in Admin">
+					{#snippet icon()}
+						<Icon kind="edit" size="18" />
+					{/snippet}
 					<span class="btn-text">Edit Listing</span>
-				</a>
+				</Button>
 			{/if}
 		</div>
 	</nav>
@@ -393,9 +407,9 @@
 							</div>
 						{/if}
 
-						<div class="verified-indicator" title="Verified listing by Cariari Agency">
+						<div class="verified-indicator" title="Verified listing by {siteName}">
 							<Icon kind="success" size="16" />
-							<span>Verified by Cariari Agency</span>
+							<span>Verified by {siteName}</span>
 						</div>
 					</div>
 
@@ -410,10 +424,10 @@
 							<div class="admin-lead-panel">
 								<div class="admin-panel-top">
 									<span class="admin-shield">🔥 Admin View</span>
-									<a href="/{property.id}/edit" class="admin-edit-action">
+									<LinkButton href="/{property.id}/edit" underline={false} class="admin-edit-action">
 										<Icon kind="edit" size="14" />
 										<span>Edit Listing</span>
-									</a>
+									</LinkButton>
 								</div>
 								<div class="admin-agent-meta">
 									{#if property.contact_realtor}
@@ -525,7 +539,7 @@
 		flex-wrap: wrap;
 	}
 
-	.back-link {
+	:global(.back-link) {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--size-2);
@@ -546,44 +560,19 @@
 		gap: var(--size-2);
 	}
 
-	.utility-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--size-2);
-		background: var(--surface-2);
-		border: 1px solid var(--surface-3);
-		border-radius: var(--radius-2);
-		padding: var(--size-2) var(--size-3);
-		color: var(--text-1);
-		font-size: 0.85rem;
-		font-weight: 500;
-		cursor: pointer;
-		text-decoration: none;
-		transition: all var(--transition);
+	:global(.admin-badge-btn) {
+		border-color: var(--warning) !important;
+		color: var(--warning-content) !important;
 
 		&:hover {
-			background: var(--surface-3);
-			border-color: var(--accent);
-			color: var(--accent);
-		}
-	}
-
-	.admin-badge-btn {
-		border-color: var(--warning);
-		color: var(--warning-content);
-
-		&:hover {
-			border-color: var(--warning);
-			background: rgba(230, 110, 0, 0.15);
+			border-color: var(--warning) !important;
+			background: rgba(230, 110, 0, 0.15) !important;
 		}
 	}
 
 	@media (max-width: 580px) {
 		.btn-text {
 			display: none;
-		}
-		.utility-btn {
-			padding: var(--size-2);
 		}
 	}
 
@@ -964,7 +953,7 @@
 		letter-spacing: 0.5px;
 	}
 
-	.admin-edit-action {
+	:global(.admin-edit-action) {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;

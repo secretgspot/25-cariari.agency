@@ -177,7 +177,7 @@
 </script>
 
 <svelte:head>
-	<title>Editing {propertyData.msl} - Cariari Agency</title>
+	<title>Editing {propertyData.msl} - {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 </svelte:head>
 
 {#if !navigating.complete}
@@ -390,6 +390,19 @@
 					placeholder="ex: Re/Max or Jane Doe"
 					bind:value={propertyData.contact_realtor} />
 			</fieldset>
+
+			{#if isAdmin && data.assignableUsers?.length > 0}
+				<fieldset>
+					<legend>Assigned Owner / Agent (Admin)</legend>
+					<select name="assigned_user_id" bind:value={propertyData.user_id}>
+						{#each data.assignableUsers as assignee}
+							<option value={assignee.id}>
+								{assignee.full_name ? `${assignee.full_name} (${assignee.email})` : assignee.email} — {assignee.role}
+							</option>
+						{/each}
+					</select>
+				</fieldset>
+			{/if}
 		</div>
 	</section>
 

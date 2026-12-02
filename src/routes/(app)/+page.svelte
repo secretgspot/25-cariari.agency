@@ -156,7 +156,7 @@
 <svelte:window bind:innerWidth />
 
 <svelte:head>
-	<title>Cariari Agency - Costa Rica Real Estate</title>
+	<title>{page.data.siteSettings?.site_name || 'Cariari Agency'}{page.data.siteSettings?.site_tagline ? ` - ${page.data.siteSettings.site_tagline}` : ''}</title>
 </svelte:head>
 
 {#if navigating.to && navigating.to.url.pathname !== page.url.pathname && !loading}

@@ -1,7 +1,8 @@
 <script>
+	import { enhance } from '$app/forms';
 	import Notify from '#lib/Notify.svelte';
 	import { goto, refreshAll } from '$app/navigation';
-	import { navigating } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import Logo from '#lib/Logo.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import { isEmpty } from '#lib/utils/validators.js';
@@ -17,43 +18,6 @@
 	let isLoading = $state(false);
 	let email = $state('');
 	let currentView = $state('magic');
-
-	/**
-	 * Handles the submission of the email for login code request.
-	 */
-	async function handleRequestCode() {
-		// Reset messages and set loading state
-		errorMessage = '';
-		successMessage = '';
-		isLoading = true;
-
-		// Client-side validation for email
-		if (isEmpty(email)) {
-			errorMessage = 'Email address cannot be empty.';
-			isLoading = false;
-			return;
-		}
-
-		// Call Supabase to sign in with OTP (sends a code)
-		const { error: otpError } = await data.supabase.auth.signInWithOtp({
-			email,
-			options: {
-				shouldCreateUser: true,
-			},
-		});
-
-		if (otpError) {
-			// Display error message from Supabase
-			errorMessage = otpError.message;
-		} else {
-			// Transition to verification view and show success message
-			currentView = 'verify';
-			successMessage = 'A login Token has been sent to your email!';
-		}
-
-		// Reset loading state
-		isLoading = false;
-	}
 
 	/**
 	 * Handles the verification of the login code via TokenVerification component.
@@ -100,7 +64,7 @@
 </script>
 
 <svelte:head>
-	<title>Sign-in Cariari Agency</title>
+	<title>Sign-in {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 </svelte:head>
 
 {#if !navigating.complete}
@@ -109,28 +73,60 @@
 
 <section class="login">
 	{#if currentView === 'magic'}
-		<p>
-			No password or personal identification is required to list your properties.<br />
-			Signing in with an email allows you to edit properties you've listed.
-		</p>
+		{#if data.allowPrivateAccess}
+			<p>
+				No password or personal identification is required to list your properties.<br />
+				Signing in with an email allows you to edit properties you've listed.
+			</p>
+		{:else}
+			<p>
+				<strong>Agency Portal Sign-In</strong><br />
+				Enter your authorized agent or administrator email to receive a one-time login code.
+			</p>
+		{/if}
 
-		<input
-			type="email"
-			name="email"
-			bind:value={email}
-			placeholder="Your email address"
-			aria-label="Your email address"
-			autocomplete="email"
-			required
-			onkeydown={(e) => e.key === 'Enter' && handleRequestCode()} />
-		<Button
-			shadow
-			size="block"
-			loading={isLoading}
-			disabled={isLoading}
-			onclick={handleRequestCode}>
-			Request login code
-		</Button>
+		<form
+			method="POST"
+			action="?/requestCode"
+			class="login-form"
+			use:enhance={({ cancel }) => {
+				errorMessage = '';
+				successMessage = '';
+				if (isEmpty(email)) {
+					errorMessage = 'Email address cannot be empty.';
+					cancel();
+					return;
+				}
+				isLoading = true;
+				return async ({ result }) => {
+					isLoading = false;
+					if (result.type === 'success') {
+						currentView = 'verify';
+						successMessage = result.data?.message || 'A login Token has been sent to your email!';
+					} else if (result.type === 'failure') {
+						errorMessage = result.data?.error || 'Unable to send login code.';
+					} else {
+						errorMessage = 'An unexpected error occurred. Please try again.';
+					}
+				};
+			}}>
+			<input
+				type="email"
+				name="email"
+				bind:value={email}
+				placeholder="Your email address"
+				aria-label="Your email address"
+				autocomplete="email"
+				required />
+			<Button
+				type="submit"
+				shadow
+				size="block"
+				loading={isLoading}
+				disabled={isLoading}>
+				Request login code
+			</Button>
+		</form>
 	{/if}
 
 	{#if currentView === 'verify'}
@@ -176,5 +172,12 @@
 		@media (min-width: 481px) {
 			max-width: 54ch;
 		}
+	}
+
+	.login-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--size-2);
+		width: 100%;
 	}
 </style>

@@ -103,10 +103,10 @@
 </script>
 
 <svelte:head>
-	<title>Properties for Sale and Rent in Cariari, Costa Rica - Cariari Agency</title>
+	<title>Properties for Sale and Rent in Cariari, Costa Rica - {page.data.siteSettings?.site_name || 'Cariari Agency'}</title>
 	<meta
 		name="description"
-		content="Browse properties for sale and rent in Cariari, Costa Rica. Find houses, apartments, and land with Cariari Agency." />
+		content="Browse properties for sale and rent in Cariari, Costa Rica. Find houses, apartments, and land with {page.data.siteSettings?.site_name || 'Cariari Agency'}." />
 </svelte:head>
 
 {#if !navigating.complete}

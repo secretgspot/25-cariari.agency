@@ -1,6 +1,8 @@
 <script>
+	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{ data: import('./$types').PageData }} */
 	let { data } = $props();
@@ -24,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>Market Intelligence & Stats | Cariari Agency Admin</title>
+	<title>Market Intelligence & Stats | {page.data.siteSettings?.site_name || 'Cariari Agency'} Admin</title>
 </svelte:head>
 
 <Nav fixed />
@@ -33,7 +35,7 @@
 	<!-- Admin Navigation & Header -->
 	<header class="page-header">
 		<nav class="admin-breadcrumb" aria-label="Breadcrumb">
-			<a href="/admin" class="breadcrumb-link">
+			<a href="/admin" class="breadcrumb-link" use:tapFeedback>
 				<Icon kind="icon_arrow_left" size="16" />
 				<span>Admin Hub</span>
 			</a>

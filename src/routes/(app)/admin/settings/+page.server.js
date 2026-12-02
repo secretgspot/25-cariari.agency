@@ -1,4 +1,5 @@
 import { redirect, error, fail } from '@sveltejs/kit';
+import { getSiteSettings } from '#lib/server/siteSettings.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load(event) {
@@ -14,40 +15,10 @@ export async function load(event) {
 		error(403, 'Unauthorized: Administrator access required');
 	}
 
-	const supabase = event.locals.supabase;
-	const { data: settings, error: fetchError } = await supabase
-		.from('site_settings')
-		.select('*')
-		.eq('id', 1)
-		.maybeSingle();
-
-	if (fetchError) {
-		console.error('Error fetching site_settings:', fetchError);
-	}
-
-	// Default fallback if settings row does not exist yet
-	const defaultSettings = {
-		id: 1,
-		site_name: 'Cariari Agency',
-		site_tagline: 'Costa Rica Real Estate',
-		contact_email: 'info@cariari.agency',
-		contact_phone: '+506 2222-2222',
-		office_address: 'San José, Costa Rica',
-		default_agent_email: 'agent@cariari.agency',
-		social_facebook: '',
-		social_instagram: '',
-		social_linkedin: '',
-		social_youtube: '',
-		forward_inquiries_to_realtor: false,
-		maintenance_mode: false,
-		enable_registration: true,
-		max_upload_size_mb: 10,
-		allowed_image_types: 'jpg,jpeg,png,webp',
-		items_per_page: 12
-	};
+	const settings = await getSiteSettings(event.locals.supabase);
 
 	return {
-		settings: settings || defaultSettings,
+		settings,
 		user,
 		is_admin: true
 	};
