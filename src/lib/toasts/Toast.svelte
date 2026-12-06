@@ -1,5 +1,6 @@
 <script>
 	import { fade } from 'svelte/transition';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{type?: string, dismissible?: boolean, children?: import('svelte').Snippet, ondismiss?: () => void}} */
 	let { type = '', dismissible = true, children, ondismiss } = $props();
@@ -23,7 +24,7 @@
 	</div>
 
 	{#if dismissible}
-		<button class="close" onclick={handleDismiss}> ❌ </button>
+		<button class="close" use:tapFeedback={{ sound: 'tick', buzz: 'tick' }} onclick={handleDismiss}> ❌ </button>
 	{/if}
 </i>
 

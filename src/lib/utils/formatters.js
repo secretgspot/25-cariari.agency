@@ -25,6 +25,23 @@ export let formatter = new Intl.NumberFormat('en-US', {
 	maximumSignificantDigits: 3
 });
 
+const usdWholeFormatter = new Intl.NumberFormat('en-US', {
+	style: 'currency',
+	currency: 'USD',
+	maximumFractionDigits: 0
+});
+
+/**
+ * Formats a positive numeric USD currency value without decimals.
+ * @param {number | null | undefined} val
+ * @param {string} [fallback='—']
+ * @returns {string}
+ */
+export function formatCurrency(val, fallback = '—') {
+	if (typeof val !== 'number' || Number.isNaN(val) || val <= 0) return fallback;
+	return usdWholeFormatter.format(val);
+}
+
 // PAD NUMBER
 export function pad(n, width, z) {
 	z = z || '0';

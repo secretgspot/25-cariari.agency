@@ -201,7 +201,7 @@
 					role="radiogroup"
 					aria-label="Filter by bedrooms"
 				>
-					{#each ['Any', '2+ beds', '3+ beds', '4+ beds'] as opt}
+					{#each ['Any', '2+ beds', '3+ beds', '4+ beds'] as opt (opt)}
 						<button
 							type="button"
 							class="segment-btn"
@@ -222,7 +222,7 @@
 					role="radiogroup"
 					aria-label="Filter by price"
 				>
-					{#each [{ id: 'Any', label: 'Any' }, { id: 'Up to $400k', label: '<$400k' }, { id: '$400k - $800k', label: '$400k-$800k' }, { id: '$800k+', label: '$800k+' }] as opt}
+					{#each [{ id: 'Any', label: 'Any' }, { id: 'Up to $400k', label: '<$400k' }, { id: '$400k - $800k', label: '$400k-$800k' }, { id: '$800k+', label: '$800k+' }] as opt (opt.id)}
 						<button
 							type="button"
 							class="segment-btn"
@@ -242,7 +242,7 @@
 					role="group"
 					aria-label="Filter by listing age"
 				>
-					{#each [{ id: 'Any', label: 'Any' }, { id: 'Fresh', label: 'Fresh <30d' }] as opt}
+					{#each [{ id: 'Any', label: 'Any' }, { id: 'Fresh', label: 'Fresh <30d' }] as opt (opt.id)}
 						<button
 							type="button"
 							class="segment-btn"

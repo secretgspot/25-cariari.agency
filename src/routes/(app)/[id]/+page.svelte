@@ -12,6 +12,7 @@
 	import PropertyGallery from '#lib/property/PropertyGallery.svelte';
 	import InquiryForm from '#lib/InquiryForm.svelte';
 	import { ago } from '#lib/utils/time.js';
+	import { formatCurrency } from '#lib/utils/formatters.js';
 
 	/** @type {{ data: any, form?: any }} */
 	let { data, form } = $props();
@@ -19,14 +20,8 @@
 	const property = $derived(data?.property ?? {});
 	const isAdmin = $derived(Boolean(data?.is_admin));
 
-	// Utility: format USD currency
 	function formatPrice(amount) {
-		if (amount === null || typeof amount === 'undefined' || amount <= 0) return null;
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: 'USD',
-			maximumFractionDigits: 0
-		}).format(amount);
+		return formatCurrency(amount, null);
 	}
 
 	const displayPrice = $derived(formatPrice(property.price));
@@ -213,7 +208,7 @@
 			<h1 class="gold-text hero-msl">{property.msl}</h1>
 			<p class="hero-summary">
 				{#if property.property_for}
-					{Array.isArray(property.property_for) ? `For ${property.property_for.join(' & ')}` : `For ${property.property_for}`}{property.land_use ? `: ${property.land_use}` : ''}{property.building_style ? `, ${property.building_style}` : ''}{property.year_built ? `, built ${property.year_built}` : ''}{property.lot_size > 0 ? `, on a ${property.lot_size}m² lot` : ''}{property.building_size > 0 ? `, with ${property.building_size}m² of living space` : ''}.{' '}{#if property.price}{`Priced at ${formatPrice(property.price)}.`}{:else if property.rent}{`Renting at ${formatPrice(property.rent)}/mo.`}{/if}
+					{Array.isArray(property.property_for) ? `For ${property.property_for.join(' & ')}` : `For ${property.property_for}`}{property.land_use ? `: ${property.land_use}` : ''}{property.building_style ? `, ${property.building_style}` : ''}{property.year_built ? `, built ${property.year_built}` : ''}{property.lot_size > 0 ? `, on a ${property.lot_size}m² lot` : ''}{property.building_size > 0 ? `, with ${property.building_size}m² of living space` : ''}. {#if property.price}{`Priced at ${formatPrice(property.price)}.`}{:else if property.rent}{`Renting at ${formatPrice(property.rent)}/mo.`}{/if}
 				{/if}
 			</p>
 		</div>
@@ -269,7 +264,7 @@
 				<h2 class="block-title">Property Description</h2>
 				<div class="narrative-content" class:empty={!property.description}>
 					{#if property.description}
-						{#each property.description.split('\n\n') as para}
+						{#each property.description.split('\n\n') as para, idx (idx + '_' + para)}
 							{#if para.trim()}
 								<p>{para.trim()}</p>
 							{/if}
@@ -337,7 +332,7 @@
 				<div class="amenities-card">
 					<h2 class="block-title">Features & Amenities</h2>
 					<div class="amenities-chips">
-						{#each property.features as feature}
+						{#each property.features as feature (feature)}
 							<div class="amenity-chip">
 								<span class="chip-bullet"></span>
 								<span>{feature}</span>

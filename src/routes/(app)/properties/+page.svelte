@@ -7,6 +7,7 @@
 	import Filter from './Filter.svelte';
 	import Logo from '#lib/Logo.svelte';
 	import Nav from '#lib/Nav.svelte';
+	import { Spinner } from '#lib/loaders/index.js';
 	import {
 		filterStore,
 		getFilteredProperties,
@@ -21,8 +22,8 @@
 	let visibleCount = $state(form?.visibleCount ?? initialBatchSize);
 	let previousFilter = JSON.stringify($filterStore);
 	let loadMoreForm = $state();
-	let loadMoreButton = $state();
 	let isLoadingMore = $state(false);
+	let sentinelVisible = $state(false);
 
 	// console.log('(app)/properties/+page.svelte data: ', data);
 
@@ -81,9 +82,7 @@
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				if (entry.isIntersecting && !isLoadingMore) {
-					loadMoreForm?.requestSubmit(loadMoreButton);
-				}
+				sentinelVisible = entry.isIntersecting;
 			},
 			{ rootMargin: '600px 0px' }
 		);
@@ -92,10 +91,22 @@
 
 		return {
 			destroy() {
+				sentinelVisible = false;
 				observer.disconnect();
 			}
 		};
 	}
+
+	$effect(() => {
+		if (
+			sentinelVisible &&
+			!isLoadingMore &&
+			visibleProperties.length < filtered.length &&
+			loadMoreForm
+		) {
+			loadMoreForm.requestSubmit();
+		}
+	});
 
 	function nextVisibleCount() {
 		return Math.min(visibleCount + initialBatchSize, filtered.length);
@@ -136,23 +147,20 @@
 		{/if}
 
 		{#if visibleProperties.length < filtered.length}
-			<div class="load-more" use:observeLoadMore>
+			<div class="load-more" use:observeLoadMore aria-live="polite">
 				<form
 					bind:this={loadMoreForm}
 					method="POST"
 					use:enhance={loadMoreOnSubmit}
 					aria-busy={isLoadingMore}
 				>
-					<button
-						bind:this={loadMoreButton}
-						type="submit"
-						name="visibleCount"
-						value={nextVisibleCount()}
-						disabled={isLoadingMore}
-					>
-						{isLoadingMore ? 'Loading properties…' : 'Load more properties'}
-					</button>
+					<input type="hidden" name="visibleCount" value={nextVisibleCount()} />
 				</form>
+				{#if isLoadingMore}
+					<div class="load-more-spinner">
+						<Spinner size={24} />
+					</div>
+				{/if}
 			</div>
 		{/if}
 	</article>
@@ -192,31 +200,17 @@
 	}
 
 	.load-more {
+		grid-column: 1 / -1;
 		display: grid;
 		justify-items: center;
-		gap: var(--size-2);
-		padding: var(--size-4) 0 var(--size-8);
+		min-height: 2rem;
+		padding: var(--size-3) 0 var(--size-8);
 	}
 
-	.load-more button {
-		min-height: 2.75rem;
-		padding: var(--size-2) var(--size-5);
-		border: 1px solid var(--surface-4);
-		border-radius: var(--radius-2);
-		background: var(--surface-1);
-		color: inherit;
-		font: inherit;
-		cursor: pointer;
-	}
-
-	.load-more button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	.load-more button:disabled {
-		cursor: wait;
-		opacity: 0.7;
+	.load-more-spinner {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.load-more-status {

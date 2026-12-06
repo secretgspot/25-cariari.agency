@@ -4,49 +4,28 @@
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Toggle from '#lib/Toggle.svelte';
+	import AdminBreadcrumb from '#lib/admin/AdminBreadcrumb.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import { addToast } from '#lib/toasts/index.js';
-	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
 	let { data, form } = $props();
 
-	// Local mutable state
-	let settings = $state({
-		site_name: 'Cariari Agency',
-		site_tagline: 'Costa Rica Real Estate',
-		contact_email: 'info@cariari.agency',
-		contact_phone: '+506 2222-2222',
-		office_address: 'San José, Costa Rica',
-		default_agent_email: 'agent@cariari.agency',
-		social_facebook: '',
-		social_instagram: '',
-		social_linkedin: '',
-		social_youtube: '',
-		forward_inquiries_to_realtor: false,
-		maintenance_mode: false,
-		enable_registration: true
-	});
-
-	// Synchronize local form state with incoming server data
-	$effect(() => {
-		if (data.settings) {
-			settings = {
-				site_name: data.settings.site_name ?? 'Cariari Agency',
-				site_tagline: data.settings.site_tagline ?? 'Costa Rica Real Estate',
-				contact_email: data.settings.contact_email ?? 'info@cariari.agency',
-				contact_phone: data.settings.contact_phone ?? '+506 2222-2222',
-				office_address: data.settings.office_address ?? 'San José, Costa Rica',
-				default_agent_email: data.settings.default_agent_email ?? 'agent@cariari.agency',
-				social_facebook: data.settings.social_facebook ?? '',
-				social_instagram: data.settings.social_instagram ?? '',
-				social_linkedin: data.settings.social_linkedin ?? '',
-				social_youtube: data.settings.social_youtube ?? '',
-				forward_inquiries_to_realtor: Boolean(data.settings.forward_inquiries_to_realtor),
-				maintenance_mode: Boolean(data.settings.maintenance_mode),
-				enable_registration: data.settings.enable_registration ?? true
-			};
-		}
+	// Writable $derived keeps form inputs in sync with server data without an $effect
+	let settings = $derived({
+		site_name: data.settings?.site_name ?? 'Cariari Agency',
+		site_tagline: data.settings?.site_tagline ?? 'Costa Rica Real Estate',
+		contact_email: data.settings?.contact_email ?? 'info@cariari.agency',
+		contact_phone: data.settings?.contact_phone ?? '+506 2222-2222',
+		office_address: data.settings?.office_address ?? 'San José, Costa Rica',
+		default_agent_email: data.settings?.default_agent_email ?? 'agent@cariari.agency',
+		social_facebook: data.settings?.social_facebook ?? '',
+		social_instagram: data.settings?.social_instagram ?? '',
+		social_linkedin: data.settings?.social_linkedin ?? '',
+		social_youtube: data.settings?.social_youtube ?? '',
+		forward_inquiries_to_realtor: Boolean(data.settings?.forward_inquiries_to_realtor),
+		maintenance_mode: Boolean(data.settings?.maintenance_mode),
+		enable_registration: data.settings?.enable_registration ?? true
 	});
 
 	let saving = $state(false);
@@ -60,14 +39,7 @@
 
 <main class="settings-page">
 	<header class="page-header">
-		<nav class="admin-breadcrumb" aria-label="Breadcrumb">
-			<a href="/admin" class="breadcrumb-link" use:tapFeedback>
-				<Icon kind="icon_arrow_left" size="16" />
-				<span>Admin Hub</span>
-			</a>
-			<span class="breadcrumb-sep">/</span>
-			<span class="breadcrumb-current">Site & Lead Settings</span>
-		</nav>
+		<AdminBreadcrumb current="Site & Lead Settings" />
 
 		<h1 class="gold-text">Site & Lead Settings</h1>
 		<p class="header-desc">
@@ -404,37 +376,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--size-2);
-	}
-
-	.admin-breadcrumb {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--size-2);
-		font-size: 0.9rem;
-		margin-bottom: var(--size-1);
-	}
-
-	.breadcrumb-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		color: var(--text-2);
-		text-decoration: none;
-		font-weight: 600;
-		transition: color var(--transition);
-
-		&:hover {
-			color: var(--accent);
-		}
-	}
-
-	.breadcrumb-sep {
-		color: var(--surface-4);
-	}
-
-	.breadcrumb-current {
-		color: var(--text-1);
-		font-weight: 600;
 	}
 
 	h1 {

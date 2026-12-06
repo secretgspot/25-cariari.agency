@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import AdminBreadcrumb from '#lib/admin/AdminBreadcrumb.svelte';
+	import Modal from '#lib/Modal.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import { addToast } from '#lib/toasts/index.js';
 	import { tapFeedback } from '#lib/utils/feedback.js';
@@ -131,14 +133,7 @@
 
 <main class="users-page">
 	<header class="page-header">
-		<nav class="admin-breadcrumb" aria-label="Breadcrumb">
-			<a href="/admin" class="breadcrumb-link" use:tapFeedback>
-				<Icon kind="icon_arrow_left" size="16" />
-				<span>Admin Hub</span>
-			</a>
-			<span class="breadcrumb-sep">/</span>
-			<span class="breadcrumb-current">User Management</span>
-		</nav>
+		<AdminBreadcrumb current="User Management" />
 
 		<div class="header-main">
 			<div>
@@ -175,28 +170,28 @@
 			<button
 				type="button"
 				class="filter-pill {roleFilter === 'all' ? 'active' : ''}"
-				use:tapFeedback
+				use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 				onclick={() => (roleFilter = 'all')}>
 				All ({counts.all})
 			</button>
 			<button
 				type="button"
 				class="filter-pill {roleFilter === 'agent' ? 'active' : ''}"
-				use:tapFeedback
+				use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 				onclick={() => (roleFilter = 'agent')}>
 				Agents ({counts.agent})
 			</button>
 			<button
 				type="button"
 				class="filter-pill {roleFilter === 'admin' ? 'active' : ''}"
-				use:tapFeedback
+				use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 				onclick={() => (roleFilter = 'admin')}>
 				Admins ({counts.admin})
 			</button>
 			<button
 				type="button"
 				class="filter-pill {roleFilter === 'private' ? 'active' : ''}"
-				use:tapFeedback
+				use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 				onclick={() => (roleFilter = 'private')}>
 				Private ({counts.private})
 			</button>
@@ -204,7 +199,7 @@
 				<button
 					type="button"
 					class="filter-pill {roleFilter === 'suspended' ? 'active' : ''}"
-					use:tapFeedback
+					use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 					onclick={() => (roleFilter = 'suspended')}>
 					Suspended ({counts.suspended})
 				</button>
@@ -294,28 +289,13 @@
 </main>
 
 <!-- CREATE USER MODAL -->
-{#if showCreateModal}
-	<div class="modal-backdrop" role="presentation" onclick={() => !busy && (showCreateModal = false)}>
-		<div
-			class="modal-card"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="create-user-title"
-			tabindex="-1"
-			onkeydown={(e) => e.key === 'Escape' && !busy && (showCreateModal = false)}
-			onclick={(e) => e.stopPropagation()}>
-			<div class="modal-header">
-				<h2 id="create-user-title">Create New User</h2>
-				<button
-					type="button"
-					class="close-btn"
-					aria-label="Close"
-					use:tapFeedback
-					onclick={() => (showCreateModal = false)}>
-					&times;
-				</button>
-			</div>
-
+<Modal
+	open={showCreateModal}
+	title="Create New User"
+	titleId="create-user-title"
+	{busy}
+	onclose={() => (showCreateModal = false)}
+>
 			<form
 				method="POST"
 				action="?/create"
@@ -369,33 +349,17 @@
 					</Button>
 				</div>
 			</form>
-		</div>
-	</div>
-{/if}
+</Modal>
 
 <!-- EDIT USER MODAL -->
-{#if editingUser}
-	<div class="modal-backdrop" role="presentation" onclick={() => !busy && (editingUser = null)}>
-		<div
-			class="modal-card"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="edit-user-title"
-			tabindex="-1"
-			onkeydown={(e) => e.key === 'Escape' && !busy && (editingUser = null)}
-			onclick={(e) => e.stopPropagation()}>
-			<div class="modal-header">
-				<h2 id="edit-user-title">Modify User</h2>
-				<button
-					type="button"
-					class="close-btn"
-					aria-label="Close"
-					use:tapFeedback
-					onclick={() => (editingUser = null)}>
-					&times;
-				</button>
-			</div>
-
+<Modal
+	open={Boolean(editingUser)}
+	title="Modify User"
+	titleId="edit-user-title"
+	{busy}
+	onclose={() => (editingUser = null)}
+>
+	{#if editingUser}
 			<form
 				method="POST"
 				action="?/update"
@@ -464,33 +428,19 @@
 					</Button>
 				</div>
 			</form>
-		</div>
-	</div>
-{/if}
+	{/if}
+</Modal>
 
 <!-- DELETE USER MODAL -->
-{#if deletingUser}
-	<div class="modal-backdrop" role="presentation" onclick={() => !busy && (deletingUser = null)}>
-		<div
-			class="modal-card danger-modal"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="delete-user-title"
-			tabindex="-1"
-			onkeydown={(e) => e.key === 'Escape' && !busy && (deletingUser = null)}
-			onclick={(e) => e.stopPropagation()}>
-			<div class="modal-header">
-				<h2 id="delete-user-title">Delete User Account</h2>
-				<button
-					type="button"
-					class="close-btn"
-					aria-label="Close"
-					use:tapFeedback
-					onclick={() => (deletingUser = null)}>
-					&times;
-				</button>
-			</div>
-
+<Modal
+	open={Boolean(deletingUser)}
+	title="Delete User Account"
+	titleId="delete-user-title"
+	danger
+	{busy}
+	onclose={() => (deletingUser = null)}
+>
+	{#if deletingUser}
 			<div class="delete-body">
 				<p>
 					Are you sure you want to permanently delete
@@ -540,9 +490,8 @@
 					</Button>
 				</div>
 			</form>
-		</div>
-	</div>
-{/if}
+	{/if}
+</Modal>
 
 <style>
 	.users-page {
@@ -564,36 +513,6 @@
 		gap: var(--size-3);
 		border-bottom: 1px solid var(--surface-3);
 		padding-bottom: var(--size-5);
-	}
-
-	.admin-breadcrumb {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--size-2);
-		font-size: 0.9rem;
-	}
-
-	.breadcrumb-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		color: var(--text-2);
-		text-decoration: none;
-		font-weight: 600;
-		transition: color var(--transition);
-
-		&:hover {
-			color: var(--accent);
-		}
-	}
-
-	.breadcrumb-sep {
-		color: var(--surface-4);
-	}
-
-	.breadcrumb-current {
-		color: var(--text-1);
-		font-weight: 600;
 	}
 
 	.header-main {
@@ -901,65 +820,6 @@
 		text-align: center;
 		padding: var(--size-6);
 		color: var(--text-2);
-	}
-
-	/* Modals */
-	.modal-backdrop {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.72);
-		backdrop-filter: blur(4px);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: var(--size-4);
-		z-index: 60;
-	}
-
-	.modal-card {
-		width: 100%;
-		max-width: 460px;
-		background: var(--surface-1);
-		border: 1px solid var(--surface-3);
-		border-radius: var(--radius-3);
-		padding: var(--size-5);
-		box-shadow: var(--shadow-4);
-		display: flex;
-		flex-direction: column;
-		gap: var(--size-4);
-		box-sizing: border-box;
-	}
-
-	.danger-modal {
-		border-color: rgba(211, 47, 47, 0.45);
-	}
-
-	.modal-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		border-bottom: 1px solid var(--surface-3);
-		padding-bottom: var(--size-3);
-
-		h2 {
-			margin: 0;
-			font-size: 1.25rem;
-			font-weight: 700;
-		}
-	}
-
-	.close-btn {
-		background: transparent;
-		border: none;
-		color: var(--text-2);
-		font-size: 1.5rem;
-		line-height: 1;
-		cursor: pointer;
-		padding: 0 4px;
-
-		&:hover {
-			color: var(--text-1);
-		}
 	}
 
 	.modal-form {

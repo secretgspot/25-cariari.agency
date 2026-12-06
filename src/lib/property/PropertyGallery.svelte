@@ -1,5 +1,7 @@
 <script>
 	import { Button } from '#lib/buttons/index.js';
+	import Icon from '#lib/Icon.svelte';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/**
 	 * PropertyGallery.svelte
@@ -137,6 +139,71 @@
 </script>
 
 <div class="property-gallery-root">
+	{#snippet mosaicTile(photo, index, extraClass = '', isHero = false, ariaLabel = '')}
+		<button
+			type="button"
+			class={`mosaic-item ${extraClass}`.trim()}
+			use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
+			onclick={() => openLightbox(index)}
+			aria-label={ariaLabel || `View photo ${index + 1} in fullscreen`}
+		>
+			{#if isHero}
+				<img
+					src={photo.file_url}
+					alt={photo.alt}
+					loading="eager"
+					fetchpriority="high"
+					decoding="sync"
+				/>
+			{:else}
+				<img
+					src={photo.file_url}
+					alt={photo.alt}
+					loading="lazy"
+					decoding="async"
+				/>
+			{/if}
+			{#if extraClass === 'secondary-photo' && index === 4 && photos.length > 5}
+				<!-- "View all photos" button overlay on the 5th photo -->
+				<div
+					class="view-all-overlay"
+					use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
+					onclick={(e) => {
+						e.stopPropagation();
+						openLightbox(0);
+					}}
+					role="button"
+					tabindex="0"
+					onkeydown={(e) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							e.stopPropagation();
+							openLightbox(0);
+						}
+					}}
+				>
+					<span class="view-all-glass-btn">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="17"
+							height="17"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+							<circle cx="12" cy="13" r="4"></circle>
+						</svg>
+						<span>View all {photos.length} photos</span>
+					</span>
+				</div>
+			{/if}
+		</button>
+	{/snippet}
+
 	<!-- ============================================================== -->
 	<!-- DESKTOP MOSAIC GRID (>= 768px)                                 -->
 	<!-- ============================================================== -->
@@ -150,200 +217,32 @@
 		aria-label="Desktop Property Photo Gallery"
 	>
 		{#if photos.length === 1}
-			<!-- Single photo full width -->
-			<button
-				type="button"
-				class="mosaic-item hero-only"
-				onclick={() => openLightbox(0)}
-				aria-label="View photo in fullscreen"
-			>
-				<img
-					src={photos[0].file_url}
-					alt={photos[0].alt}
-					loading="eager"
-					fetchpriority="high"
-					decoding="sync"
-				/>
-			</button>
+			{@render mosaicTile(photos[0], 0, 'hero-only', true, 'View photo in fullscreen')}
 		{:else if photos.length === 2}
-			<!-- 2 photos split 50 / 50 -->
-			<button
-				type="button"
-				class="mosaic-item cell-hero"
-				onclick={() => openLightbox(0)}
-				aria-label="View primary photo in fullscreen"
-			>
-				<img
-					src={photos[0].file_url}
-					alt={photos[0].alt}
-					loading="eager"
-					fetchpriority="high"
-					decoding="sync"
-				/>
-			</button>
-			<button
-				type="button"
-				class="mosaic-item cell-secondary"
-				onclick={() => openLightbox(1)}
-				aria-label="View photo 2 in fullscreen"
-			>
-				<img
-					src={photos[1].file_url}
-					alt={photos[1].alt}
-					loading="lazy"
-					decoding="async"
-				/>
-			</button>
+			{@render mosaicTile(photos[0], 0, 'cell-hero', true, 'View primary photo in fullscreen')}
+			{@render mosaicTile(photos[1], 1, 'cell-secondary', false)}
 		{:else if photos.length === 3}
-			<!-- 3 photos: 1 large hero left, 2 stacked right -->
-			<button
-				type="button"
-				class="mosaic-item cell-hero"
-				onclick={() => openLightbox(0)}
-				aria-label="View primary photo in fullscreen"
-			>
-				<img
-					src={photos[0].file_url}
-					alt={photos[0].alt}
-					loading="eager"
-					fetchpriority="high"
-					decoding="sync"
-				/>
-			</button>
+			{@render mosaicTile(photos[0], 0, 'cell-hero', true, 'View primary photo in fullscreen')}
 			<div class="mosaic-side-stack-2">
-				{#each photos.slice(1, 3) as photo, idx}
-					<button
-						type="button"
-						class="mosaic-item"
-						onclick={() => openLightbox(idx + 1)}
-						aria-label="View photo {idx + 2} in fullscreen"
-					>
-						<img
-							src={photo.file_url}
-							alt={photo.alt}
-							loading="lazy"
-							decoding="async"
-						/>
-					</button>
+				{#each photos.slice(1, 3) as photo, idx (photo.file_url + '_' + idx)}
+					{@render mosaicTile(photo, idx + 1, '', false)}
 				{/each}
 			</div>
 		{:else if photos.length === 4}
-			<!-- 4 photos: 1 large hero left, 3 right (1 top, 2 bottom) -->
-			<button
-				type="button"
-				class="mosaic-item cell-hero"
-				onclick={() => openLightbox(0)}
-				aria-label="View primary photo in fullscreen"
-			>
-				<img
-					src={photos[0].file_url}
-					alt={photos[0].alt}
-					loading="eager"
-					fetchpriority="high"
-					decoding="sync"
-				/>
-			</button>
+			{@render mosaicTile(photos[0], 0, 'cell-hero', true, 'View primary photo in fullscreen')}
 			<div class="mosaic-side-stack-3">
-				<button
-					type="button"
-					class="mosaic-item cell-top-wide"
-					onclick={() => openLightbox(1)}
-					aria-label="View photo 2 in fullscreen"
-				>
-					<img
-						src={photos[1].file_url}
-						alt={photos[1].alt}
-						loading="lazy"
-						decoding="async"
-					/>
-				</button>
+				{@render mosaicTile(photos[1], 1, 'cell-top-wide', false)}
 				<div class="side-bottom-row">
-					{#each photos.slice(2, 4) as photo, idx}
-						<button
-							type="button"
-							class="mosaic-item"
-							onclick={() => openLightbox(idx + 2)}
-							aria-label="View photo {idx + 3} in fullscreen"
-						>
-							<img
-								src={photo.file_url}
-								alt={photo.alt}
-								loading="lazy"
-								decoding="async"
-							/>
-						</button>
+					{#each photos.slice(2, 4) as photo, idx (photo.file_url + '_' + idx)}
+						{@render mosaicTile(photo, idx + 2, '', false)}
 					{/each}
 				</div>
 			</div>
 		{:else}
-			<!-- 5+ photos: 1 large hero left + 4 secondary in 2x2 grid -->
-			<button
-				type="button"
-				class="mosaic-item cell-hero"
-				onclick={() => openLightbox(0)}
-				aria-label="View primary photo in fullscreen"
-			>
-				<img
-					src={photos[0].file_url}
-					alt={photos[0].alt}
-					loading="eager"
-					fetchpriority="high"
-					decoding="sync"
-				/>
-			</button>
-
+			{@render mosaicTile(photos[0], 0, 'cell-hero', true, 'View primary photo in fullscreen')}
 			<div class="mosaic-grid-2x2">
-				{#each photos.slice(1, 5) as photo, idx}
-					<button
-						type="button"
-						class="mosaic-item secondary-photo"
-						onclick={() => openLightbox(idx + 1)}
-						aria-label="View photo {idx + 2} in fullscreen"
-					>
-						<img
-							src={photo.file_url}
-							alt={photo.alt}
-							loading="lazy"
-							decoding="async"
-						/>
-						{#if idx === 3 && photos.length > 5}
-							<!-- "View all photos" button overlay on the 5th photo -->
-							<div
-								class="view-all-overlay"
-								onclick={(e) => {
-									e.stopPropagation();
-									openLightbox(0);
-								}}
-								role="button"
-								tabindex="0"
-								onkeydown={(e) => {
-									if (e.key === 'Enter' || e.key === ' ') {
-										e.preventDefault();
-										e.stopPropagation();
-										openLightbox(0);
-									}
-								}}
-							>
-								<span class="view-all-glass-btn">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										width="17"
-										height="17"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-									>
-										<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-										<circle cx="12" cy="13" r="4"></circle>
-									</svg>
-									<span>View all {photos.length} photos</span>
-								</span>
-							</div>
-						{/if}
-					</button>
+				{#each photos.slice(1, 5) as photo, idx (photo.file_url + '_' + idx)}
+					{@render mosaicTile(photo, idx + 1, 'secondary-photo', false)}
 				{/each}
 			</div>
 		{/if}
@@ -367,9 +266,10 @@
 				bind:this={carouselTrack}
 				onscroll={handleCarouselScroll}
 			>
-				{#each photos as photo, index}
+				{#each photos as photo, index (photo.file_url + '_' + index)}
 					<div
 						class="carousel-slide"
+						use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 						onclick={() => openLightbox(index)}
 						role="button"
 						tabindex="0"
@@ -396,11 +296,12 @@
 		<!-- Subtle dot indicators below image -->
 		{#if photos.length > 1}
 			<div class="carousel-dots-wrapper" role="tablist" aria-label="Photo dots">
-				{#each photos.slice(0, Math.min(photos.length, 8)) as _, dotIdx}
+				{#each photos.slice(0, Math.min(photos.length, 8)) as dotPhoto, dotIdx (dotPhoto.file_url + '_' + dotIdx)}
 					<button
 						type="button"
 						class="carousel-dot"
 						class:active={activeMobileIndex === dotIdx}
+						use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 						onclick={() => scrollToSlide(dotIdx)}
 						aria-label="Go to photo {dotIdx + 1}"
 					></button>
@@ -416,7 +317,6 @@
 	<!-- ACCESSIBLE LIGHTBOX MODAL                                      -->
 	<!-- ============================================================== -->
 	{#if isLightboxOpen}
-		<!-- svelte-ignore a11y_interactive_supports_focus -->
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<div
 			class="lightbox-backdrop"
@@ -429,9 +329,7 @@
 			ontouchend={handleTouchEnd}
 		>
 			<!-- Top header bar -->
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div class="lightbox-header" role="toolbar" onclick={(e) => e.stopPropagation()}>
+			<div class="lightbox-header" role="toolbar" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
 				<div class="lightbox-counter">
 					Photo {activeLightboxIndex + 1} of {photos.length}
 				</div>
@@ -440,56 +338,33 @@
 					type="button"
 					size="icon"
 					outline
+					sound_pattern="tick"
+					buzz_pattern="tick"
 					class="lightbox-close-btn"
 					aria-label="Close photo viewer (Press Escape)"
 					onclick={closeLightbox}
 				>
 					{#snippet icon()}
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<line x1="18" y1="6" x2="6" y2="18"></line>
-							<line x1="6" y1="6" x2="18" y2="18"></line>
-						</svg>
+						<Icon kind="cancel" size="20" />
 					{/snippet}
 				</Button>
 			</div>
 
 			<!-- Main content area -->
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div class="lightbox-body" role="presentation" onclick={(e) => e.stopPropagation()}>
 				{#if photos.length > 1}
 					<Button
 						type="button"
 						size="icon"
 						outline
+						sound_pattern="tick"
+						buzz_pattern="tick"
 						class="lightbox-nav-btn prev"
 						onclick={prevPhoto}
 						aria-label="Previous photo (Left arrow)"
 					>
 						{#snippet icon()}
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								width="24"
-								height="24"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							>
-								<polyline points="15 18 9 12 15 6"></polyline>
-							</svg>
+							<Icon kind="icon_arrow_left" size="24" />
 						{/snippet}
 					</Button>
 				{/if}
@@ -511,24 +386,14 @@
 						type="button"
 						size="icon"
 						outline
+						sound_pattern="tick"
+						buzz_pattern="tick"
 						class="lightbox-nav-btn next"
 						onclick={nextPhoto}
 						aria-label="Next photo (Right arrow)"
 					>
 						{#snippet icon()}
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								width="24"
-								height="24"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							>
-								<polyline points="9 18 15 12 9 6"></polyline>
-							</svg>
+							<Icon kind="icon_arrow_right" size="24" />
 						{/snippet}
 					</Button>
 				{/if}
@@ -536,14 +401,13 @@
 
 			<!-- Bottom thumbnail preview bar (optional quick navigation) -->
 			{#if photos.length > 1}
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<div class="lightbox-filmstrip" role="toolbar" onclick={(e) => e.stopPropagation()}>
-					{#each photos as thumb, tIdx}
+				<div class="lightbox-filmstrip" role="toolbar" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+					{#each photos as thumb, tIdx (thumb.file_url + '_' + tIdx)}
 						<button
 							type="button"
 							class="filmstrip-thumb"
 							class:active={tIdx === activeLightboxIndex}
+							use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
 							onclick={() => (activeLightboxIndex = tIdx)}
 							aria-label="Jump to photo {tIdx + 1}"
 						>

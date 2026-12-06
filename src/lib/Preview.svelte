@@ -7,8 +7,7 @@
 	import { ago } from '#lib/utils/time.js';
 	import { Spinner } from '#lib/loaders/index.js';
 	import Icon from '#lib/Icon.svelte';
-	import { playButtonSound } from '#lib/utils/audio.js';
-	import { vibrateButton } from '#lib/utils/vibrate.js';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{property_id: any, supabase: any, is_admin: boolean, onclose?: () => void}} */
 	let { property_id, supabase, is_admin, onclose } = $props();
@@ -39,12 +38,6 @@
 	$effect(() => {
 		if (supabase) loadDetails();
 	});
-
-	function handleClose() {
-		playButtonSound('click');
-		vibrateButton('click');
-		if (onclose) onclose();
-	}
 </script>
 
 {#if loading}
@@ -57,23 +50,11 @@
 		<button
 			type="button"
 			class="preview-close"
-			onclick={handleClose}
+			use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
+			onclick={onclose}
 			aria-label="Close preview"
 		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="16"
-				height="16"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.5"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<line x1="18" y1="6" x2="6" y2="18"></line>
-				<line x1="6" y1="6" x2="18" y2="18"></line>
-			</svg>
+			<Icon kind="cancel" size="16" />
 		</button>
 	{/if}
 
@@ -161,7 +142,7 @@
 
 		{#if property.description}
 			<p class="description">
-				{@html property.description}
+				{property.description}
 			</p>
 		{/if}
 	</div>

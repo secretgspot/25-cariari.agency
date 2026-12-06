@@ -2,7 +2,8 @@
 	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
-	import { tapFeedback } from '#lib/utils/feedback.js';
+	import AdminBreadcrumb from '#lib/admin/AdminBreadcrumb.svelte';
+	import { formatCurrency } from '#lib/utils/formatters.js';
 
 	/** @type {{ data: import('./$types').PageData }} */
 	let { data } = $props();
@@ -10,15 +11,6 @@
 	const stats = $derived(data.stats);
 
 	// Formatting Helpers
-	function formatCurrency(val) {
-		if (typeof val !== 'number' || Number.isNaN(val) || val <= 0) return '—';
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: 'USD',
-			maximumFractionDigits: 0
-		}).format(val);
-	}
-
 	function formatNumber(val) {
 		if (typeof val !== 'number' || Number.isNaN(val)) return '0';
 		return new Intl.NumberFormat('en-US').format(val);
@@ -34,14 +26,7 @@
 <main class="stats-page">
 	<!-- Admin Navigation & Header -->
 	<header class="page-header">
-		<nav class="admin-breadcrumb" aria-label="Breadcrumb">
-			<a href="/admin" class="breadcrumb-link" use:tapFeedback>
-				<Icon kind="icon_arrow_left" size="16" />
-				<span>Admin Hub</span>
-			</a>
-			<span class="breadcrumb-sep">/</span>
-			<span class="breadcrumb-current">Market Stats</span>
-		</nav>
+		<AdminBreadcrumb current="Market Stats" />
 
 		<div class="title-row">
 			<h1 class="gold-text">Market Intelligence & Analytics</h1>
@@ -139,7 +124,7 @@
 			</div>
 
 			<div class="tier-bars-list">
-				{#each stats.sales.priceTiers as tier}
+				{#each stats.sales.priceTiers as tier (tier.label)}
 					<div class="tier-item">
 						<div class="tier-info">
 							<span class="tier-label">{tier.label}</span>
@@ -225,7 +210,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each stats.bedrooms as bed}
+					{#each stats.bedrooms as bed (bed.label)}
 						<tr>
 							<td class="config-name">
 								<strong>{bed.label}</strong>
@@ -297,7 +282,7 @@
 				</div>
 			{:else}
 				<div class="top-grid">
-					{#each stats.demand.topProperties as prop, index}
+					{#each stats.demand.topProperties as prop, index (prop.id)}
 						<a href="/{prop.id}" class="top-prop-card" title="View Property {prop.msl}">
 							<div class="top-rank">#{index + 1}</div>
 							{#if prop.photo}
@@ -356,36 +341,6 @@
 		padding-bottom: var(--size-5);
 		width: 100%;
 		box-sizing: border-box;
-	}
-
-	.admin-breadcrumb {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--size-2);
-		font-size: 0.9rem;
-	}
-
-	.breadcrumb-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		color: var(--text-2);
-		text-decoration: none;
-		font-weight: 600;
-		transition: color var(--transition);
-
-		&:hover {
-			color: var(--accent);
-		}
-	}
-
-	.breadcrumb-sep {
-		color: var(--surface-4);
-	}
-
-	.breadcrumb-current {
-		color: var(--text-1);
-		font-weight: 600;
 	}
 
 	.title-row {
