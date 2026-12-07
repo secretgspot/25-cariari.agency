@@ -140,15 +140,15 @@
 			{/if}
 		</div>
 
+		<div class="commercial-wrapper">
+			<Ad />
+		</div>
+
 		{#if property.description}
 			<p class="description">
 				{property.description}
 			</p>
 		{/if}
-	</div>
-
-	<div class="commercial-wrapper">
-		<Ad />
 	</div>
 
 	<footer>
@@ -214,12 +214,9 @@
 		overscroll-behavior-y: auto;
 
 		@media (min-width: 768px) {
-			/* Desktop: fixed grid rows, no scroll on section itself */
+			/* Desktop: 3 rows for figure, .content, and footer */
 			display: grid;
-			grid-template-rows: minmax(min-content, 30vh) 1fr minmax(min-content, 111px) minmax(
-					min-content,
-					90px
-				);
+			grid-template-rows: minmax(min-content, 30vh) 1fr minmax(min-content, 90px);
 			height: 100dvh;
 			overflow-y: hidden;
 		}
@@ -306,6 +303,7 @@
 		.description {
 			padding: 3rem;
 			text-align: justify;
+			text-justify: inter-character;
 		}
 	}
 
@@ -321,7 +319,7 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		margin-block: var(--size-8);
+		margin-block: var(--size-6);
 
 		@media (min-width: 481px) and (max-width: 991px) and (orientation: landscape) {
 			padding-block-end: var(--size-8);

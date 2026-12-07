@@ -37,10 +37,15 @@
 		const shareData = {
 			title: `${property.msl || 'Property'} - ${siteName}`,
 			text: `Check out ${property.msl || 'this property'} in Cariari, Costa Rica`,
-			url: page.url.href
+			url: page.url.href,
 		};
 
-		if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+		if (
+			typeof navigator !== 'undefined' &&
+			navigator.share &&
+			navigator.canShare &&
+			navigator.canShare(shareData)
+		) {
 			try {
 				await navigator.share(shareData);
 				return;
@@ -74,7 +79,9 @@
 		const parts = [];
 		if (property.msl) parts.push(`Reference ${property.msl}`);
 		if (property.property_for) {
-			const purpose = Array.isArray(property.property_for) ? property.property_for.join(', ') : property.property_for;
+			const purpose = Array.isArray(property.property_for)
+				? property.property_for.join(', ')
+				: property.property_for;
 			parts.push(`for ${purpose}`);
 		}
 		if (property.land_use) parts.push(property.land_use);
@@ -85,14 +92,15 @@
 
 	const canonicalUrl = $derived(page.url.href);
 	const heroPhotoUrl = $derived(
-		property.photos?.[0]?.file_url || property.photo || '/placeholder/1080x810.png'
+		property.photos?.[0]?.file_url || property.photo || '/placeholder/1080x810.png',
 	);
 
 	// Schema.org RealEstateListing JSON-LD
 	const jsonLdData = $derived.by(() => {
-		const photos = Array.isArray(property.photos) && property.photos.length > 0
-			? property.photos.map((p) => (typeof p === 'string' ? p : p.file_url))
-			: [heroPhotoUrl];
+		const photos =
+			Array.isArray(property.photos) && property.photos.length > 0
+				? property.photos.map((p) => (typeof p === 'string' ? p : p.file_url))
+				: [heroPhotoUrl];
 
 		const offers = [];
 		if (property.price) {
@@ -101,7 +109,9 @@
 				businessFunction: 'http://purl.org/goodrelations/v1#Sell',
 				price: property.price,
 				priceCurrency: 'USD',
-				availability: property.is_active ? 'https://schema.org/InStock' : 'https://schema.org/Discontinued'
+				availability: property.is_active
+					? 'https://schema.org/InStock'
+					: 'https://schema.org/Discontinued',
 			});
 		}
 		if (property.rent) {
@@ -110,7 +120,9 @@
 				businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut',
 				price: property.rent,
 				priceCurrency: 'USD',
-				availability: property.is_active ? 'https://schema.org/InStock' : 'https://schema.org/Discontinued'
+				availability: property.is_active
+					? 'https://schema.org/InStock'
+					: 'https://schema.org/Discontinued',
 			});
 		}
 
@@ -123,12 +135,19 @@
 			url: canonicalUrl,
 			image: photos,
 			datePosted: property.created_at,
-			offers: offers.length === 1 ? offers[0] : (offers.length > 1 ? offers : {
-				'@type': 'Offer',
-				price: 0,
-				priceCurrency: 'USD',
-				availability: property.is_active ? 'https://schema.org/InStock' : 'https://schema.org/Discontinued'
-			})
+			offers:
+				offers.length === 1
+					? offers[0]
+					: offers.length > 1
+						? offers
+						: {
+								'@type': 'Offer',
+								price: 0,
+								priceCurrency: 'USD',
+								availability: property.is_active
+									? 'https://schema.org/InStock'
+									: 'https://schema.org/Discontinued',
+							},
 		};
 
 		if (property.beds) schema.numberOfBedrooms = property.beds;
@@ -137,14 +156,14 @@
 			schema.floorSize = {
 				'@type': 'QuantitativeValue',
 				value: property.building_size,
-				unitCode: 'MTK'
+				unitCode: 'MTK',
 			};
 		}
 		if (property.location?.lat && property.location?.lng) {
 			schema.geo = {
 				'@type': 'GeoCoordinates',
 				latitude: Number(property.location.lat),
-				longitude: Number(property.location.lng)
+				longitude: Number(property.location.lng),
 			};
 		}
 		if (property.address) {
@@ -153,7 +172,7 @@
 				streetAddress: property.address,
 				addressLocality: 'Cariari',
 				addressRegion: 'Heredia',
-				addressCountry: 'CR'
+				addressCountry: 'CR',
 			};
 		}
 
@@ -192,7 +211,8 @@
 	animate={false}
 	invert={true}
 	clickable={true}
-	onclick={() => goto('/')} />
+	onclick={() => goto('/')}
+/>
 <Nav fixed />
 
 <article class="property-view-page">
@@ -208,7 +228,19 @@
 			<h1 class="gold-text hero-msl">{property.msl}</h1>
 			<p class="hero-summary">
 				{#if property.property_for}
-					{Array.isArray(property.property_for) ? `For ${property.property_for.join(' & ')}` : `For ${property.property_for}`}{property.land_use ? `: ${property.land_use}` : ''}{property.building_style ? `, ${property.building_style}` : ''}{property.year_built ? `, built ${property.year_built}` : ''}{property.lot_size > 0 ? `, on a ${property.lot_size}m² lot` : ''}{property.building_size > 0 ? `, with ${property.building_size}m² of living space` : ''}. {#if property.price}{`Priced at ${formatPrice(property.price)}.`}{:else if property.rent}{`Renting at ${formatPrice(property.rent)}/mo.`}{/if}
+					{Array.isArray(property.property_for)
+						? `For ${property.property_for.join(' & ')}`
+						: `For ${property.property_for}`}{property.land_use
+						? `: ${property.land_use}`
+						: ''}{property.building_style
+						? `, ${property.building_style}`
+						: ''}{property.year_built
+						? `, built ${property.year_built}`
+						: ''}{property.lot_size > 0
+						? `, on a ${property.lot_size}m² lot`
+						: ''}{property.building_size > 0
+						? `, with ${property.building_size}m² of living space`
+						: ''}. {#if property.price}{`Priced at ${formatPrice(property.price)}.`}{:else if property.rent}{`Renting at ${formatPrice(property.rent)}/mo.`}{/if}
 				{/if}
 			</p>
 		</div>
@@ -222,13 +254,24 @@
 		</LinkButton>
 
 		<div class="utility-actions">
-			<Button href="/{property.id}/print?qr" size={isMobile ? 'icon' : 'small'} shadow title="Print property brochure">
+			<Button
+				href="/{property.id}/print?qr"
+				size={isMobile ? 'icon' : 'small'}
+				shadow
+				title="Print property brochure"
+			>
 				{#snippet icon()}
 					<Icon kind="receipt" size="18" />
 				{/snippet}
 				Print Brochure
 			</Button>
-			<Button type="button" size={isMobile ? 'icon' : 'small'} shadow onclick={handleShare} title="Share property">
+			<Button
+				type="button"
+				size={isMobile ? 'icon' : 'small'}
+				shadow
+				onclick={handleShare}
+				title="Share property"
+			>
 				{#snippet icon()}
 					<Icon kind="send" size="18" />
 				{/snippet}
@@ -240,7 +283,8 @@
 					size={isMobile ? 'icon' : 'small'}
 					shadow
 					class="admin-badge-btn"
-					title="Edit listing in Admin">
+					title="Edit listing in Admin"
+				>
 					{#snippet icon()}
 						<Icon kind="edit" size="18" />
 					{/snippet}
@@ -270,7 +314,9 @@
 							{/if}
 						{/each}
 					{:else}
-						<p class="no-description">No written narrative description has been provided for this listing.</p>
+						<p class="no-description">
+							No written narrative description has been provided for this listing.
+						</p>
 					{/if}
 				</div>
 			</div>
@@ -304,7 +350,8 @@
 						<Badge
 							type="text"
 							label="built"
-							value="{property.year_built} &bull; {ago(property.year_built)}" />
+							value="{property.year_built} &bull; {ago(property.year_built)}"
+						/>
 					{/if}
 					{#if property.building_style}
 						<Badge type="text" label="style" value={property.building_style} />
@@ -365,99 +412,109 @@
 					{/if}
 				</div>
 			{/if}
-
-			<!-- Sponsor Ad / Partner Section -->
-			<div class="ad-section">
-				<Ad />
-			</div>
 		</section>
 
 		<!-- Right Column: Sticky Lead Conversion Sidebar -->
 		<aside class="sidebar-column">
-			<div class="sticky-lead-sidebar">
-				<div class="lead-card">
-					<!-- Prominent Pricing Header -->
-					<div class="pricing-header">
-						{#if displayPrice}
-							<div class="price-line">
-								<span class="price-amount">{displayPrice}</span>
-								<span class="price-badge sale">For Sale</span>
-							</div>
-						{/if}
-						{#if displayRent}
-							<div class="price-line">
-								<span class="price-amount">{displayRent}</span>
-								<span class="price-badge rent">/ month</span>
-							</div>
-						{/if}
-						{#if !displayPrice && !displayRent}
-							<div class="price-line">
-								<span class="price-amount">Price on Request</span>
-							</div>
-						{/if}
-					</div>
-
-					<!-- Status & Verified Listing Badges -->
-					<div class="badges-row">
-						{#if !property.is_active}
-							<div class="status-indicator delisted" title="Listing is delisted">
-								<Icon kind="warning" size="14" />
-								<span>Delisted</span>
-							</div>
-						{/if}
-
-						<div class="verified-indicator" title="Verified listing by {siteName}">
-							<Icon kind="success" size="16" />
-							<span>Verified by {siteName}</span>
+			<div class="lead-card">
+				<!-- Prominent Pricing Header -->
+				<div class="pricing-header">
+					{#if displayPrice}
+						<div class="price-line">
+							<span class="price-amount">{displayPrice}</span>
+							<span class="price-badge sale">For Sale</span>
 						</div>
-					</div>
+					{/if}
+					{#if displayRent}
+						<div class="price-line">
+							<span class="price-amount">{displayRent}</span>
+							<span class="price-badge rent">/ month</span>
+						</div>
+					{/if}
+					{#if !displayPrice && !displayRent}
+						<div class="price-line">
+							<span class="price-amount">Price on Request</span>
+						</div>
+					{/if}
+				</div>
 
-					<!-- Direct Embed of InquiryForm -->
-					<div id="inquiry-section" class="inquiry-form-container">
-						<InquiryForm {data} {form} />
-					</div>
+				<!-- Status & Verified Listing Badges -->
+				<div class="badges-row">
+					{#if !property.is_active}
+						<div class="status-indicator delisted" title="Listing is delisted">
+							<Icon kind="warning" size="14" />
+							<span>Delisted</span>
+						</div>
+					{/if}
 
-					<!-- Contact Privacy & Admin Details Section -->
-					<div class="lead-footer">
-						{#if isAdmin}
-							<div class="admin-lead-panel">
-								<div class="admin-panel-top">
-									<span class="admin-shield">🔥 Admin View</span>
-									<LinkButton href="/{property.id}/edit" underline={false} class="admin-edit-action">
-										<Icon kind="edit" size="14" />
-										<span>Edit Listing</span>
-									</LinkButton>
-								</div>
-								<div class="admin-agent-meta">
-									{#if property.contact_realtor}
-										<div class="meta-row">
-											<span class="meta-label">Listing Agent:</span>
-											<span class="meta-value">{property.contact_realtor}</span>
-										</div>
-									{/if}
-									{#if property.contact_email}
-										<div class="meta-row">
-											<Icon kind="email" size="15" />
-											<a href="mailto:{property.contact_email}" class="gold-text agent-link">{property.contact_email}</a>
-										</div>
-									{/if}
-									{#if property.contact_phone}
-										<div class="meta-row">
-											<Icon kind="phone" size="15" />
-											<a href="tel:{property.contact_phone}" class="gold-text agent-link">{property.contact_phone}</a>
-										</div>
-									{/if}
-								</div>
-							</div>
-						{:else}
-							<div class="public-lead-note">
-								<p>
-									Need more information? Submit an inquiry and our team will get back to you promptly.
-								</p>
-							</div>
-						{/if}
+					<div class="verified-indicator" title="Verified listing by {siteName}">
+						<Icon kind="success" size="16" />
+						<span>Verified by {siteName}</span>
 					</div>
 				</div>
+
+				<!-- Direct Embed of InquiryForm -->
+				<div id="inquiry-section" class="inquiry-form-container">
+					<InquiryForm {data} {form} />
+				</div>
+
+				<!-- Contact Privacy & Admin Details Section -->
+				<div class="lead-footer">
+					{#if isAdmin}
+						<div class="admin-lead-panel">
+							<div class="admin-panel-top">
+								<span class="admin-shield">🔥 Admin View</span>
+								<LinkButton
+									href="/{property.id}/edit"
+									underline={false}
+									class="admin-edit-action"
+								>
+									<Icon kind="edit" size="14" />
+									<span>Edit Listing</span>
+								</LinkButton>
+							</div>
+							<div class="admin-agent-meta">
+								{#if property.contact_realtor}
+									<div class="meta-row">
+										<span class="meta-label">Listing Agent:</span>
+										<span class="meta-value">{property.contact_realtor}</span>
+									</div>
+								{/if}
+								{#if property.contact_email}
+									<div class="meta-row">
+										<Icon kind="email" size="15" />
+										<a
+											href="mailto:{property.contact_email}"
+											class="gold-text agent-link"
+										>
+											{property.contact_email}
+										</a>
+									</div>
+								{/if}
+								{#if property.contact_phone}
+									<div class="meta-row">
+										<Icon kind="phone" size="15" />
+										<a href="tel:{property.contact_phone}" class="gold-text agent-link">
+											{property.contact_phone}
+										</a>
+									</div>
+								{/if}
+							</div>
+						</div>
+					{:else}
+						<div class="public-lead-note">
+							<p>
+								Need more information? Submit an inquiry and our team will get back to you
+								promptly.
+							</p>
+						</div>
+					{/if}
+				</div>
+			</div>
+
+			<!-- Sponsor Ad / Partner Section -->
+			<div class="ad-section">
+				<Ad />
 			</div>
 		</aside>
 	</div>
@@ -711,6 +768,8 @@
 
 		p {
 			margin: 0 0 var(--size-3) 0;
+			text-align: justify;
+			text-justify: inter-character;
 			&:last-child {
 				margin-bottom: 0;
 			}
@@ -789,14 +848,6 @@
 
 	.sidebar-column {
 		position: relative;
-	}
-
-	@media (min-width: 992px) {
-		.sticky-lead-sidebar {
-			position: sticky;
-			top: 5.5rem;
-			z-index: 2;
-		}
 	}
 
 	.lead-card {
