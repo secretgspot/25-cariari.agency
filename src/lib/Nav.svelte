@@ -36,6 +36,12 @@
 		</LinkButton>
 	{/if}
 	{#if page.data.is_logged_in}
+		{#if !page.data.is_admin && page.url.pathname != '/inquiries' && (page.data.is_agent || page.data.allow_private_access !== false)}
+			<LinkButton href="/inquiries" underline={false} title="My Listing Leads" class="nav-link">
+				<span class="nav-icon"><Icon kind="email" size="27" /></span>
+				<span class="nav-text">Leads</span>
+			</LinkButton>
+		{/if}
 		{#if page.data.is_admin && page.url.pathname != '/admin'}
 			<LinkButton href="/admin" underline={false} title="Admin Panel" class="nav-link">
 				<span class="nav-icon"><Icon kind="modify" size="27" /></span>

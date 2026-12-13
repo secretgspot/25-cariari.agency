@@ -19,6 +19,11 @@
 
 	const property = $derived(data?.property ?? {});
 	const isAdmin = $derived(Boolean(data?.is_admin));
+	const canManageListing = $derived(Boolean(data?.can_manage_listing ?? isAdmin));
+	const inquirySummary = $derived(data?.inquiry_summary ?? null);
+	const leadsHref = $derived(
+		isAdmin ? `/admin/inquiries?property=${property.id}` : `/inquiries?property=${property.id}`
+	);
 
 	function formatPrice(amount) {
 		return formatCurrency(amount, null);
@@ -277,13 +282,24 @@
 				{/snippet}
 				{shareCopied ? 'Link Copied!' : 'Share'}
 			</Button>
-			{#if isAdmin}
+			{#if canManageListing}
+				<Button
+					href={leadsHref}
+					size={isMobile ? 'icon' : 'small'}
+					shadow
+					title="Manage leads for this listing"
+				>
+					{#snippet icon()}
+						<Icon kind="email" size="18" />
+					{/snippet}
+					Leads{inquirySummary ? ` (${inquirySummary.total})` : ''}
+				</Button>
 				<Button
 					href="/{property.id}/edit"
 					size={isMobile ? 'icon' : 'small'}
 					shadow
 					class="admin-badge-btn"
-					title="Edit listing in Admin"
+					title="Edit listing"
 				>
 					{#snippet icon()}
 						<Icon kind="edit" size="18" />
@@ -460,18 +476,30 @@
 
 				<!-- Contact Privacy & Admin Details Section -->
 				<div class="lead-footer">
-					{#if isAdmin}
+					{#if canManageListing}
 						<div class="admin-lead-panel">
 							<div class="admin-panel-top">
-								<span class="admin-shield">🔥 Admin View</span>
-								<LinkButton
-									href="/{property.id}/edit"
-									underline={false}
-									class="admin-edit-action"
-								>
-									<Icon kind="edit" size="14" />
-									<span>Edit Listing</span>
-								</LinkButton>
+								<span class="admin-shield">{isAdmin ? '🔥 Admin View' : '🔑 Owner Controls'}</span>
+								<div class="admin-panel-links">
+									<LinkButton
+										href={leadsHref}
+										underline={false}
+										class="admin-edit-action"
+									>
+										<Icon kind="email" size="14" />
+										<span>
+											Leads{#if inquirySummary} ({inquirySummary.new} new / {inquirySummary.total}){/if}
+										</span>
+									</LinkButton>
+									<LinkButton
+										href="/{property.id}/edit"
+										underline={false}
+										class="admin-edit-action"
+									>
+										<Icon kind="edit" size="14" />
+										<span>Edit</span>
+									</LinkButton>
+								</div>
 							</div>
 							<div class="admin-agent-meta">
 								{#if property.contact_realtor}
@@ -986,7 +1014,16 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--size-2);
+		flex-wrap: wrap;
 		margin-bottom: var(--size-2);
+	}
+
+	.admin-panel-links {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--size-3);
+		flex-wrap: wrap;
 	}
 
 	.admin-shield {

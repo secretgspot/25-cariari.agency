@@ -52,6 +52,21 @@ export function canAccessPropertyManagement(user, allowPrivateAccess) {
 }
 
 /**
+ * Determines whether a user can view/manage inquiries for a property owned by `propertyUserId`.
+ * - Admins can access inquiries across all listings.
+ * - Agents and allowed Private users can only access inquiries on properties they own.
+ * @param {Record<string, any> | null | undefined} user
+ * @param {string | null | undefined} propertyUserId
+ * @param {boolean} allowPrivateAccess
+ * @returns {boolean}
+ */
+export function canAccessPropertyInquiry(user, propertyUserId, allowPrivateAccess) {
+	if (!canAccessPropertyManagement(user, allowPrivateAccess)) return false;
+	if (getUserRole(user) === 'admin') return true;
+	return Boolean(user?.id && propertyUserId && user.id === propertyUserId);
+}
+
+/**
  * Evaluates whether an email is allowed to request an OTP login code.
  * @param {Record<string, any> | null | undefined} existingUser
  * @param {boolean} allowPrivateAccess

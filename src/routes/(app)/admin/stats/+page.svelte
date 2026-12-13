@@ -246,15 +246,18 @@
 			</div>
 			
 			<div class="demand-pills">
-				<span class="status-pill pill-new">
+				<a href="/admin/inquiries?status=new" class="status-pill pill-new" title="View new leads">
 					{stats.demand.status.new} New Leads
-				</span>
-				<span class="status-pill pill-contacted">
+				</a>
+				<a href="/admin/inquiries?status=contacted" class="status-pill pill-contacted" title="View in-progress leads">
 					{stats.demand.status.contacted} In Progress
-				</span>
-				<span class="status-pill pill-closed">
+				</a>
+				<a href="/admin/inquiries?status=closed" class="status-pill pill-closed" title="View closed leads">
 					{stats.demand.status.closed} Closed
-				</span>
+				</a>
+				<a href="/admin/inquiries" class="manage-leads-link" title="Open full lead pipeline">
+					Manage All &rarr;
+				</a>
 			</div>
 		</div>
 
@@ -283,31 +286,37 @@
 			{:else}
 				<div class="top-grid">
 					{#each stats.demand.topProperties as prop, index (prop.id)}
-						<a href="/{prop.id}" class="top-prop-card" title="View Property {prop.msl}">
+						<div class="top-prop-card">
 							<div class="top-rank">#{index + 1}</div>
-							{#if prop.photo}
-								<img src={prop.photo} alt={prop.msl} class="top-thumb" loading="lazy" />
-							{:else}
-								<div class="top-thumb-placeholder">
-									<Icon kind="home" size="32" />
+							<a href="/{prop.id}" class="top-prop-main" title="View Property {prop.msl}">
+								{#if prop.photo}
+									<img src={prop.photo} alt={prop.msl} class="top-thumb" loading="lazy" />
+								{:else}
+									<div class="top-thumb-placeholder">
+										<Icon kind="home" size="32" />
+									</div>
+								{/if}
+								<div class="top-prop-info">
+									<div class="top-msl">{prop.msl}</div>
+									<div class="top-address">{prop.address}</div>
+									<div class="top-pricing">
+										{#if prop.price}
+											<span class="top-price">{formatCurrency(prop.price)}</span>
+										{/if}
+										{#if prop.rent}
+											<span class="top-rent">{formatCurrency(prop.rent)}/mo</span>
+										{/if}
+									</div>
 								</div>
-							{/if}
-							<div class="top-prop-info">
-								<div class="top-msl-row">
-									<span class="top-msl">{prop.msl}</span>
-									<span class="inquiry-badge">🔥 {prop.inquiryCount} {prop.inquiryCount === 1 ? 'inquiry' : 'inquiries'}</span>
-								</div>
-								<div class="top-address">{prop.address}</div>
-								<div class="top-pricing">
-									{#if prop.price}
-										<span class="top-price">{formatCurrency(prop.price)}</span>
-									{/if}
-									{#if prop.rent}
-										<span class="top-rent">{formatCurrency(prop.rent)}/mo</span>
-									{/if}
-								</div>
-							</div>
-						</a>
+							</a>
+							<a
+								href="/admin/inquiries?property={prop.id}"
+								class="inquiry-badge"
+								title="Manage {prop.inquiryCount} {prop.inquiryCount === 1 ? 'inquiry' : 'inquiries'} for {prop.msl}"
+							>
+								🔥 {prop.inquiryCount} {prop.inquiryCount === 1 ? 'inquiry' : 'inquiries'} &rarr;
+							</a>
+						</div>
 					{/each}
 				</div>
 			{/if}
@@ -741,6 +750,7 @@
 	   ------------------------------------------------------------- */
 	.demand-pills {
 		display: flex;
+		align-items: center;
 		gap: var(--size-2);
 		flex-wrap: wrap;
 	}
@@ -752,6 +762,13 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
+		text-decoration: none;
+		transition: transform var(--transition), filter var(--transition);
+
+		&:hover {
+			transform: translateY(-1px);
+			filter: brightness(1.12);
+		}
 
 		&.pill-new {
 			background: rgba(33, 150, 243, 0.15);
@@ -767,6 +784,23 @@
 			background: rgba(76, 175, 80, 0.15);
 			color: #81c784;
 			border: 1px solid rgba(76, 175, 80, 0.3);
+		}
+	}
+
+	.manage-leads-link {
+		padding: 4px 10px;
+		border-radius: var(--radius-round);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-decoration: none;
+		color: var(--accent);
+		border: 1px solid rgba(212, 175, 55, 0.35);
+		background: rgba(212, 175, 55, 0.1);
+		transition: background var(--transition), border-color var(--transition);
+
+		&:hover {
+			background: rgba(212, 175, 55, 0.2);
+			border-color: var(--accent);
 		}
 	}
 
@@ -832,12 +866,12 @@
 	.top-prop-card {
 		display: flex;
 		align-items: center;
-		gap: var(--size-3);
+		justify-content: space-between;
+		gap: var(--size-2);
 		background: var(--surface-2);
 		border: 1px solid var(--surface-3);
 		border-radius: var(--radius-2);
 		padding: var(--size-3);
-		text-decoration: none;
 		color: inherit;
 		position: relative;
 		overflow: hidden;
@@ -849,6 +883,20 @@
 			border-color: var(--accent);
 			transform: translateY(-2px);
 		}
+	}
+
+	.top-prop-main {
+		display: flex;
+		align-items: center;
+		gap: var(--size-3);
+		text-decoration: none;
+		color: inherit;
+		min-width: 0;
+		flex: 1;
+	}
+
+	.top-prop-main:hover .top-msl {
+		color: var(--accent);
 	}
 
 	.top-rank {
@@ -893,17 +941,11 @@
 		flex: 1;
 	}
 
-	.top-msl-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--size-2);
-	}
-
 	.top-msl {
 		font-weight: 700;
 		font-size: 0.95rem;
 		color: var(--text-1);
+		transition: color var(--transition);
 	}
 
 	.inquiry-badge {
@@ -911,9 +953,17 @@
 		font-weight: 600;
 		color: var(--accent);
 		background: rgba(212, 175, 55, 0.12);
-		padding: 2px 6px;
+		border: 1px solid rgba(212, 175, 55, 0.3);
+		padding: 4px 8px;
 		border-radius: var(--radius-round);
 		flex-shrink: 0;
+		text-decoration: none;
+		transition: background var(--transition), border-color var(--transition);
+
+		&:hover {
+			background: rgba(212, 175, 55, 0.24);
+			border-color: var(--accent);
+		}
 	}
 
 	.top-address {

@@ -5,6 +5,7 @@ import {
 	isUserSuspended,
 	isAgentOrAdmin,
 	canAccessPropertyManagement,
+	canAccessPropertyInquiry,
 	evaluateLoginAccess
 } from './accessControl.js';
 
@@ -80,5 +81,28 @@ describe('Access Control & Role Helpers', () => {
 		assert.equal(evaluateLoginAccess(privateUser, false).allowed, false);
 		assert.equal(evaluateLoginAccess(null, false).allowed, false);
 		assert.equal(evaluateLoginAccess(suspendedAgent, false).allowed, false);
+	});
+
+	test('canAccessPropertyInquiry enforces admin-all and owner-only anti-poaching rules', () => {
+		// Admin accesses any property's inquiries regardless of owner or private toggle
+		assert.equal(canAccessPropertyInquiry(adminUser, '2', false), true);
+		assert.equal(canAccessPropertyInquiry(adminUser, '999', false), true);
+		assert.equal(canAccessPropertyInquiry(adminUser, null, false), true);
+
+		// Agent accesses only their own properties' inquiries
+		assert.equal(canAccessPropertyInquiry(agentUser, '2', false), true);
+		assert.equal(canAccessPropertyInquiry(agentUser, '3', false), false);
+		assert.equal(canAccessPropertyInquiry(agentUser, null, true), false);
+
+		// Suspended agent blocked even on own property
+		assert.equal(canAccessPropertyInquiry(suspendedAgent, '4', true), false);
+
+		// Private user matches property management rules: own properties when enabled, blocked when disabled
+		assert.equal(canAccessPropertyInquiry(privateUser, '3', true), true);
+		assert.equal(canAccessPropertyInquiry(privateUser, '2', true), false);
+		assert.equal(canAccessPropertyInquiry(privateUser, '3', false), false);
+
+		// Anon blocked
+		assert.equal(canAccessPropertyInquiry(null, '2', true), false);
 	});
 });

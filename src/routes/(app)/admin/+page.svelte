@@ -56,7 +56,35 @@
 			</div>
 		</a>
 
-		<!-- Section 2: User Management -->
+		<!-- Section 2: Inquiries & Lead Pipeline -->
+		<a href="/admin/inquiries" class="section-card inquiries-module" use:tapFeedback>
+			<div class="card-top">
+				<div class="module-icon">
+					<Icon kind="email" size="32" />
+				</div>
+				<span class="module-tag">Leads</span>
+			</div>
+
+			<div class="card-body">
+				<h2>Inquiries & Leads</h2>
+				<p class="module-desc">
+					Review buyer and renter messages, filter by status, listing, or owner,
+					and move leads through New, In Progress, and Closed stages.
+				</p>
+			</div>
+
+			<div class="card-footer">
+				<span class="footer-stat">
+					<strong>{data.quickCounts.newInquiries}</strong> New &bull; <strong>{data.quickCounts.totalInquiries}</strong> Total
+				</span>
+				<span class="cta-link">
+					<span>Manage Leads</span>
+					<span class="arrow">&rarr;</span>
+				</span>
+			</div>
+		</a>
+
+		<!-- Section 3: User Management -->
 		<a href="/admin/users" class="section-card users-module" use:tapFeedback>
 			<div class="card-top">
 				<div class="module-icon">
@@ -84,7 +112,7 @@
 			</div>
 		</a>
 
-		<!-- Section 3: Site & Lead Settings -->
+		<!-- Section 4: Site & Lead Settings -->
 		<a href="/admin/settings" class="section-card settings-module" use:tapFeedback>
 			<div class="card-top">
 				<div class="module-icon">
@@ -195,12 +223,6 @@
 		}
 	}
 
-	@media (min-width: 1024px) {
-		.admin-sections-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-	}
-
 	.section-card {
 		background: var(--surface-1);
 		border: 1px solid var(--surface-3);
@@ -239,6 +261,14 @@
 			135deg,
 			var(--surface-1) 0%,
 			rgba(212, 175, 55, 0.04) 100%
+		);
+	}
+
+	.inquiries-module {
+		background: linear-gradient(
+			135deg,
+			var(--surface-1) 0%,
+			rgba(74, 222, 128, 0.04) 100%
 		);
 	}
 

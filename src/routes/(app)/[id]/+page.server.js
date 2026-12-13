@@ -4,6 +4,8 @@ import transporter from '#lib/utils/emailSetup.server.js';
 import { createInquiryEmail } from '#lib/utils/emailTemplates.server.js';
 import { applyRateLimit } from '#lib/utils/rateLimit.js';
 import { escapeHtml, isValidEmail, readTextField } from '#lib/utils/formFields.server.js';
+import { canAccessPropertyInquiry } from '#lib/server/inquiries.js';
+import { getSupabaseAdmin } from '#lib/server/supabaseAdmin.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load(event) {
@@ -11,6 +13,7 @@ export async function load(event) {
 	const { id } = event.params;
 	const sessionInfo = (await event.locals.getSession?.()) || {};
 	const isAdmin = Boolean(sessionInfo?.is_admin);
+	const allowPrivateAccess = Boolean(sessionInfo?.allow_private_access);
 
 	// Patterns
 	const uuidPattern = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;
@@ -40,8 +43,38 @@ export async function load(event) {
 
 	if (err || !property) error(404, `Can't get property with id/msl: ${id}, ${err ? err.message : 'Not found'}`);
 
+	const canManageListing = canAccessPropertyInquiry(
+		sessionInfo?.user,
+		property.user_id,
+		allowPrivateAccess
+	);
+
+	let inquirySummary = null;
+	if (canManageListing && property.id) {
+		try {
+			const supabaseAdmin = getSupabaseAdmin();
+			const [{ count: totalCount }, { count: newCount }] = await Promise.all([
+				supabaseAdmin
+					.from('inquiries')
+					.select('*', { count: 'exact', head: true })
+					.eq('property_id', property.id),
+				supabaseAdmin
+					.from('inquiries')
+					.select('*', { count: 'exact', head: true })
+					.eq('property_id', property.id)
+					.eq('status', 'new')
+			]);
+			inquirySummary = {
+				total: totalCount ?? 0,
+				new: newCount ?? 0
+			};
+		} catch (sumErr) {
+			console.warn('Could not load property inquiry summary:', sumErr);
+		}
+	}
+
 	let sanitizedProperty = property;
-	if (!isAdmin) {
+	if (!canManageListing) {
 		sanitizedProperty = {
 			...property,
 			contact_email: null,
@@ -51,7 +84,9 @@ export async function load(event) {
 
 	return {
 		property: sanitizedProperty,
-		is_admin: isAdmin
+		is_admin: isAdmin,
+		can_manage_listing: canManageListing,
+		inquiry_summary: inquirySummary
 	};
 }
 
