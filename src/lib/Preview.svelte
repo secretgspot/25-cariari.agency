@@ -44,7 +44,7 @@
 	<div class="loader"><Spinner /></div>
 {/if}
 
-<section class="preview-content" class:loading>
+<section class={['preview-content', { loading }]}>
 	{#if onclose}
 		<!-- Close button: visible on desktop drawer only; hidden on mobile (drag handle serves this purpose) -->
 		<button
@@ -140,15 +140,15 @@
 			{/if}
 		</div>
 
-		<div class="commercial-wrapper">
-			<Ad />
-		</div>
-
 		{#if property.description}
 			<p class="description">
 				{property.description}
 			</p>
 		{/if}
+
+		<div class="commercial-wrapper">
+			<Ad />
+		</div>
 	</div>
 
 	<footer>
@@ -214,9 +214,9 @@
 		overscroll-behavior-y: auto;
 
 		@media (min-width: 768px) {
-			/* Desktop: 3 rows for figure, .content, and footer */
+			/* Desktop: 3 rows for figure, scrollable .content, and footer */
 			display: grid;
-			grid-template-rows: minmax(min-content, 30vh) 1fr minmax(min-content, 90px);
+			grid-template-rows: minmax(180px, 30vh) minmax(0, 1fr) auto;
 			height: 100dvh;
 			overflow-y: hidden;
 		}
@@ -243,6 +243,8 @@
 		justify-content: center;
 		align-items: center;
 		flex-shrink: 0;
+		min-height: 0;
+		overflow: hidden;
 	}
 
 	.image {
@@ -262,18 +264,23 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		flex: 0 0 auto;
+		flex: 1 0 auto;
+		width: 100%;
+		min-height: 0;
 		/* Mobile: don't set overflow here — parent .preview-content scrolls */
 		overflow-y: visible;
 
 		@media (min-width: 768px) {
+			flex: initial;
 			overflow-y: auto;
 		}
 
 		.badge-group {
-			padding: 2rem 0;
+			padding: 1.25rem 1rem;
 			display: flex;
+			flex-wrap: wrap;
 			justify-content: space-evenly;
+			gap: 0.5rem;
 			width: 100%;
 		}
 
@@ -282,10 +289,10 @@
 			flex-direction: column;
 			justify-content: space-evenly;
 			width: 100%;
-			padding: 1.2rem 2rem 0;
+			padding: 1.25rem 1.5rem 0;
 
 			@media (min-width: 768px) {
-				padding: 2rem 3rem 0;
+				padding: 1.75rem 2rem 0;
 			}
 
 			.type_age {
@@ -295,15 +302,24 @@
 			.price_rent {
 				font-size: 1.8em;
 				display: flex;
+				flex-wrap: wrap;
 				justify-content: space-between;
+				gap: 0.25rem 0.75rem;
 				margin: 0.3rem 0;
 			}
 		}
 
 		.description {
-			padding: 3rem;
+			width: 100%;
+			margin: 0;
+			padding: 0.25rem 1.5rem 1.5rem;
+			line-height: 1.6;
 			text-align: justify;
-			text-justify: inter-character;
+			hyphens: auto;
+
+			@media (min-width: 768px) {
+				padding: 0.5rem 2rem 1.75rem;
+			}
 		}
 	}
 
@@ -311,15 +327,33 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: flex-end;
+		justify-content: center;
 		flex: 0 0 auto;
+		width: 100%;
+		margin-top: auto;
+		padding: 0.5rem 1rem 1rem;
+
+		:global(.advertising),
+		:global(.advertising-placeholder) {
+			max-width: 100%;
+			min-width: 0;
+		}
+
+		:global(.advertising) {
+			height: auto !important;
+		}
+
+		:global(.advertising-placeholder) {
+			width: min(320px, 100%);
+		}
 	}
 
 	footer {
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		margin-block: var(--size-6);
+		padding-block: var(--size-4);
+		margin: 0;
 
 		@media (min-width: 481px) and (max-width: 991px) and (orientation: landscape) {
 			padding-block-end: var(--size-8);
