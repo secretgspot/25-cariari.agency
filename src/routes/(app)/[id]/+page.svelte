@@ -22,7 +22,9 @@
 	const canManageListing = $derived(Boolean(data?.can_manage_listing ?? isAdmin));
 	const inquirySummary = $derived(data?.inquiry_summary ?? null);
 	const leadsHref = $derived(
-		isAdmin ? `/admin/inquiries?property=${property.id}` : `/inquiries?property=${property.id}`
+		isAdmin
+			? `/admin/inquiries?property=${property.id}`
+			: `/inquiries?property=${property.id}`,
 	);
 
 	function formatPrice(amount) {
@@ -479,7 +481,9 @@
 					{#if canManageListing}
 						<div class="admin-lead-panel">
 							<div class="admin-panel-top">
-								<span class="admin-shield">{isAdmin ? '🔥 Admin View' : '🔑 Owner Controls'}</span>
+								<span class="admin-shield">
+									{isAdmin ? '🔥 Admin View' : '🔑 Owner Controls'}
+								</span>
 								<div class="admin-panel-links">
 									<LinkButton
 										href={leadsHref}
@@ -488,7 +492,8 @@
 									>
 										<Icon kind="email" size="14" />
 										<span>
-											Leads{#if inquirySummary} ({inquirySummary.new} new / {inquirySummary.total}){/if}
+											Leads{#if inquirySummary}
+												({inquirySummary.new} new / {inquirySummary.total}){/if}
 										</span>
 									</LinkButton>
 									<LinkButton
@@ -541,7 +546,7 @@
 			</div>
 
 			<!-- Sponsor Ad / Partner Section -->
-			<div class="ad-section">
+			<div class="commercial-wrapper">
 				<Ad />
 			</div>
 		</aside>
@@ -864,7 +869,7 @@
 		min-height: 320px;
 	}
 
-	.ad-section {
+	.commercial-wrapper {
 		display: flex;
 		justify-content: center;
 		padding: var(--size-3) 0;

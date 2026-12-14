@@ -1,19 +1,20 @@
 # Cariari.Agency — Web Application
 
-Real estate listing platform for Cariari / La Asunción de Heredia, Costa Rica. Built with SvelteKit 3, Svelte 5, and Supabase. Vercel is the configured deployment target; production deployment was not verified as part of the repository audit.
+Real estate listing platform for Cariari / La Asunción de Heredia, Costa Rica. Built with SvelteKit 3, Svelte 5, Vite 8, MapLibre GL JS, and Supabase (Node.js 24.x, Vercel deployment target).
 
 ---
 
 ## 🚀 Tech Stack
 
 - **Framework:** [SvelteKit](https://svelte.dev/docs/kit/introduction) 3 with [Svelte 5 Runes](https://svelte.dev/docs/svelte/overview)
-- **Bundler:** Vite 8
-- **Backend / Database:** [Supabase](https://supabase.com/docs) (PostgreSQL, SSR Auth, Storage)
-- **Maps:** [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) for the active map, property preview, and listing-location picker.
+- **Bundler / Runtime:** Vite 8, Node.js `24.x`
+- **Backend / Database:** [Supabase](https://supabase.com/docs) (PostgreSQL, SSR Auth, Storage, server-side Admin client)
+- **Maps:** [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) (`MapLibre`, `MapStaticLibre`, `MapPicker`, `MapControls`)
 - **Email:** Nodemailer (Gmail SMTP transport) for contact form & property inquiry alerts
-- **QR Codes:** `@svelte-put/qr` (dynamic printable flyer QR codes)
-- **Image Optimization:** CompressorJS (client-side image compression before upload)
+- **QR Codes:** `@svelte-put/qr` (printable flyer & QR-only mode `?qr`)
+- **Image Optimization:** CompressorJS (client-side image compression before upload via `imageUpload.js`)
 - **Styling:** Open Props + Custom CSS design tokens
+- **Testing:** Node built-in test runner (`node --test`)
 - **Hosting:** Vercel target (`@sveltejs/adapter-auto`)
 
 ---
@@ -24,38 +25,50 @@ Real estate listing platform for Cariari / La Asunción de Heredia, Costa Rica. 
 cariari-agency/
 ├── src/
 │   ├── routes/
-│   │   ├── (app)/              # Main application views
-│   │   │   ├── +page.svelte    # Home map explorer with Sale/Rent toggle
-│   │   │   ├── properties/     # Filterable listings grid & add/edit forms
-│   │   │   ├── [id]/           # Property details + InquiryForm + Print flyer
-│   │   │   └── about/          # Agency information & contact form
-│   │   ├── (api)/api/          # Public JSON REST API (/api/properties)
-│   │   ├── (auth)/             # Login (magic link OTP) & logout
-│   │   └── sitemap.xml/        # Dynamic SEO XML sitemap generator
-│   ├── lib/                    # Reusable Svelte 5 components & helpers
-│   │   ├── InquiryForm.svelte  # Lead capture form with honeypot & email alerts
-│   │   ├── map/                # MapLibre explorer, marker layer, controls, picker, and property preview
-│   │   ├── auth/               # TokenVerification OTP component
-│   │   ├── buttons/            # UI button primitives
-│   │   ├── toasts/             # Toast notification state
-│   │   └── utils/              # Formatters, GPS helpers, validators, email
-│   ├── database.types.ts       # Generated Supabase TypeScript definitions
-│   └── hooks.server.js         # Supabase SSR session initialization
-└── static/                     # Static assets, icons, logos, manifest
+│   │   ├── (app)/
+│   │   │   ├── +page.svelte         # Home MapLibre explorer, Filters & Preview drawer/sheet
+│   │   │   ├── properties/          # Infinite-scroll listings grid & add form
+│   │   │   ├── [id]/                # Property gallery, specs, map, InquiryForm, edit & print (?qr)
+│   │   │   ├── inquiries/           # Role-scoped Lead & Inquiry inbox (Admins, Agents, allowed Private)
+│   │   │   ├── admin/               # Admin Hub (/admin), Market Stats (/admin/stats),
+│   │   │   │                        # Inquiries (/admin/inquiries), Users (/admin/users), Settings (/admin/settings)
+│   │   │   └── about/               # Agency information & contact form
+│   │   ├── (api)/api/properties/    # Public JSON REST API (list & single property)
+│   │   ├── (auth)/                  # Magic-link OTP login (with private access enforcement) & logout
+│   │   └── sitemap.xml/             # Dynamic SEO XML sitemap generator
+│   ├── lib/
+│   │   ├── admin/                   # AdminBreadcrumb & admin helpers
+│   │   ├── auth/                    # TokenVerification OTP component
+│   │   ├── buttons/                 # Button & LinkButton primitives
+│   │   ├── inquiries/               # InquiriesManager UI & pure filtering/grouping/sorting helpers
+│   │   ├── map/                     # MapLibre explorer, Marker, MapControls, MapPicker, MapStaticLibre
+│   │   ├── property/                # PropertyGallery (desktop mosaic, mobile carousel, lightbox)
+│   │   ├── server/                  # accessControl, inquiries, maintenance, siteSettings, supabaseAdmin
+│   │   ├── stats/                   # marketStats calculation engine
+│   │   ├── toasts/                  # Toast notification store & UI
+│   │   ├── utils/                   # formatters, feedback, imageUpload, pagination, rateLimit, email, validators
+│   │   ├── MaintenanceScreen.svelte # Branded 503 maintenance screen for non-admins
+│   │   ├── Modal.svelte             # Reusable accessible modal dialog
+│   │   └── Preview.svelte           # Map selection preview drawer / bottom sheet
+│   ├── database.types.ts            # Generated Supabase TypeScript definitions
+│   ├── env.js                       # Validated public & private environment variables
+│   └── hooks.server.js              # Supabase SSR auth, per-request siteSettings, maintenance 503 gate
+└── static/                          # Static assets, SVG icons, logos, manifest
 ```
 
 ---
 
 ## ⚙️ Environment Variables
 
-Use Node.js 24.x and create a `.env` file in the project root (do NOT commit to git):
+Use Node.js `24.x` and create a `.env` file in `cariari-agency/` (do NOT commit to git):
 
 ```env
 # Public Supabase Config
 PUBLIC_SUPABASE_URL=https://<your-project-id>.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 
-# Server Private Config (Email Notifications)
+# Server Private Config
+SUPABASE_SERVICE_ROLE_KEY=<your-supabase-service-role-key>
 VITE_GOOGLE_EMAIL=<your-gmail-address>
 VITE_GOOGLE_EMAIL_PASSWORD=<your-gmail-app-password>
 DEFAULT_AGENT_EMAIL=<fallback-agency-email>
@@ -75,17 +88,17 @@ npm run dev
 # Start dev server accessible on local network (mobile testing)
 npm run dev:host
 
+# Run unit tests (Node test runner)
+npm test
+
 # Production build
 npm run build
-
-# Run unit tests
-npm test
 
 # Preview production build locally
 npm run preview
 ```
 
-`package-lock.json` is checked in so installs use the same dependency tree. The local production build succeeds, but `adapter-auto` cannot identify a production platform when run outside the deployment environment. Vercel builds the app for deployment; run `npm test` locally to execute the test suite.
+`package-lock.json` is checked in so installs use the same dependency tree. The local production build succeeds, though `adapter-auto` only resolves the deployment adapter inside the Vercel build environment.
 
 ---
 
@@ -133,9 +146,7 @@ Successful list responses preserve the `data` array and include pagination metad
 }
 ```
 
-Database failures return HTTP `500` with code `DATABASE_ERROR`.
-
-The properties page progressively reveals matching listings in 24-item batches as you scroll, with an enhanced “Load more properties” button as a manual fallback. The address bar stays at `/properties`, and existing filters reset the displayed results when changed. The route currently loads the complete property set and filters it in the browser, so this limits rendered cards but does not reduce the initial data transfer.
+Database failures return HTTP `500` with code `DATABASE_ERROR`. When `maintenance_mode` is enabled in `/admin/settings`, public API requests return HTTP `503` for non-admin callers.
 
 ### 2. Get Single Property
 
@@ -152,32 +163,20 @@ Returns one property from `properties_preview`, identified by its UUID or MSL va
 
 An identifier that is neither a UUID nor an MSL in the `CR-<digits>` format returns HTTP `404` with code `INVALID_ID`. A valid-format identifier with no matching property returns HTTP `404` with code `NOT_FOUND`.
 
-The public API currently supports `GET` only. Property creation, editing, delisting, and deletion are available through the authenticated website workflows, not public API endpoints.
+The public API supports `GET` only. Property creation, editing, delisting, and deletion happen through authenticated website workflows.
 
 ---
 
-## 📄 Core User & Field Workflows
+## 📄 Core User, Agent & Admin Workflows
 
-1. **Browse & Filter:** Map-first browsing with responsive cards, instant filtering by price, beds, and property type.
-2. **Field-First Listing Flow:** Agents can snap a photo, capture GPS coordinates in 1 tap, enter minimal details from a yard sign, and submit in <60 seconds. Remaining details can be enriched later.
-3. **Printable Flyers with QR Codes:** Dedicated print view (`/[id]/print`) generates print-ready marketing sheets with QR links directly to the property or agent editing screen.
-4. **Buyer Inquiries:** Direct inquiry form on listing pages saves leads to the database and notifies the listing agent via email immediately.
-
-## User added notes
-
-- current default in localstorage is good, whenever any setting that changes after such as user changing filter fields, toggles, etc then they are get stored in localstorage in appsettings, when reset filters is activated then only filter related localstorage be updated.
-- compare properties in properties route, compare as many properties as viewport allows, disabled/hidden on mobile
-- MapLibre GL JS
-- Filter Grouping/Collapsibility: Instead of one long list of checkboxes, group them logically: "Property Type," "Size Metrics," "Year Built." Allow the user to collapse these groups if they are on a smaller screen or just want to scan quickly.
-- "Clear All" Button: A highly visible button at the top of the filter sidebar that instantly resets all selections, preventing users from getting lost in complex combinations.
-- As a First-Time Visitor, I want to see a prominent "Quick Search Bar" above the map so that I can immediately type "3 bed, $400k" instead of digging through filters.
-- As an Agent Viewing the Map, I want property markers to change color/icon based on their status (e.g., Green = Active Listing, Yellow = Pending Sale, Red = Sold) so that I can instantly scan the map for opportunities.
-- As a Potential Buyer, I want a "Featured Listings Carousel" right below the main map view, showcasing 4-5 of the absolute best/most expensive properties with high-quality thumbnails, acting as an immediate visual hook before they even start filtering.
-- Advanced Responsive Display Pattern: The "Drawer" or "Sheet"
-Ditch the sticky sidebar that eats up screen real estate on tablets. Use a Slide-in Drawer (or Bottom Sheet) pattern:
-
-Mobile View: The main content is the property grid/map. When the user taps an icon (e.g., a funnel), the filter options slide in from the left edge (Drawer) or slide up from the bottom (Sheet). This keeps the map/grid visible underneath, giving context.
-Tablet View: The Drawer pattern works perfectly here—it's less intrusive than a fixed sidebar.
-Desktop View: You can revert to the traditional sticky sidebar, but ensure it has clear visual separation and perhaps collapses into a smaller "filter summary" bar when the user hovers over it
-
-- Build it to support Multi-State/Role. This makes your app infinitely more valuable when selling it. A single agency platform is a niche tool; a multi-agency marketplace is a platform.
+1. **Map-First Browse & Infinite Grid:** Interactive MapLibre map on `/` with instant Sale/Rent/Price/Search filters and responsive `Preview` drawer/sheet; `/properties` provides infinite-scroll cards (24 per batch) with filter sync.
+2. **Field-First Listing Flow:** Agents (and Private users when enabled) can compress/upload photos, capture GPS coordinates, reserve an MSL, and publish or edit listings (`/properties/add`, `/[id]/edit`).
+3. **Printable Flyers with QR Codes:** `/[id]/print` renders owner + QR sheets, while `/[id]/print?qr` renders the standalone public QR flyer.
+4. **Role-Scoped Lead & Inquiry Management:**
+   - Public `InquiryForm` on `/[id]` saves inquiries to `public.inquiries` (with honeypot + rate limiting) and routes email alerts per `site_settings.forward_inquiries_to_realtor`.
+   - **Admins** manage all inquiries across the agency at `/admin/inquiries` (with `/admin/stats` status and Top-5 listing drill-downs).
+   - **Agents** and **allowed Private users** manage (`New` / `In Progress` / `Closed` and delete) only inquiries belonging to their own listings (`properties.user_id === user.id`) at `/inquiries`.
+5. **Admin Console (`/admin`):**
+   - **Market Intelligence (`/admin/stats`):** Inventory, $/m², Days on Market velocity, price tiers, bedroom breakdown, and buyer demand funnel.
+   - **User Management (`/admin/users`):** Create/edit/suspend/delete Agent, Admin, and Private accounts with automatic property reassignment to Admin on deletion, plus owner reassignment in `/[id]/edit`.
+   - **Site & Platform Controls (`/admin/settings`):** Dynamic agency branding/contact fields (`site_settings`), lead forwarding toggle, **Allow Private / Anon Login & Posting** (`enable_registration`), and **Maintenance Mode** (`maintenance_mode`, returning `503` + branded screen for non-admins while keeping `/login`, `/logout`, and Admins active).

@@ -19,7 +19,6 @@
 	import { addFeature, removeFeature, enter } from '#lib/utils/helpers.js';
 	import { getPosition } from '#lib/utils/gps.js';
 	import { isEmpty } from '#lib/utils/validators.js';
-	// import JsonDump from '#lib/JSONDump.svelte';
 
 	// Component Props
 	/** @type {{data: any, supabase: any}} */
@@ -665,7 +664,6 @@
 	{/if}
 </form>
 
-<!-- <JsonDump name="page" data={page} /> -->
 <style>
 	.add-property {
 		display: grid;

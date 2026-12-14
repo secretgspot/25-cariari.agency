@@ -31,7 +31,7 @@ Reviewed against the application source and project configuration on 2026-11-05.
 
 - [ ] Add static analysis/type checking and decide whether to migrate selected JavaScript files to TypeScript. Do not treat a wholesale migration as required.
 - [ ] Verify/regenerate `src/database.types.ts` from a reviewed canonical schema.
-- [ ] Expand tests for critical flows. Current tests use Node's test runner (11 tests); component and browser end-to-end coverage are not configured.
+- [ ] Expand tests for critical flows. Current tests use Node's test runner (38 unit tests across 10 suites); component and browser end-to-end coverage are not configured.
 - [ ] Standardize error handling where needed. A global error page and form/API error feedback already exist; separate Svelte error boundaries and generic retry mechanisms are not currently configured.
 - [ ] Add targeted retry/recovery only for operations that can safely be retried. User-facing toast/error feedback is already used in key form flows.
 
@@ -50,7 +50,7 @@ Reviewed against the application source and project configuration on 2026-11-05.
 - [ ] Decide whether there is a real machine-client use case for write API endpoints. This would add public HTTP operations for external software to create/update/delete listings; the current public API is read-only, while users already perform these actions through authenticated website forms.
 - [ ] Add API-key authentication only if write access for external machine clients is approved. API keys would be credentials those clients must store and send; they are not needed for the current authenticated website forms.
 - [ ] Improve the property feature/amenity input only if the existing comma-separated add/remove interaction is insufficient.
-- [ ] Decide whether users need a settings page. Preferences are stored locally and theme/map settings already work, but there is no dedicated settings route.
+- [x] Dedicated admin settings & management routes now exist (`/admin`, `/admin/settings`, `/admin/stats`, `/admin/users`, `/admin/inquiries`, and `/inquiries`), alongside local user preferences (`app_settings` in `localStorage`).
 
 ### Tooling, deployment, and mobile
 
