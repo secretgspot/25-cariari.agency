@@ -166,8 +166,8 @@
 		);
 		const reservation = reservations?.[0];
 		if (reservationError || !reservation) {
-			console.error('Error reserving property MSL:', reservationError);
-			error = `Unable to reserve an MSL: ${reservationError?.message ?? 'No reservation was returned.'}`;
+			console.error('Error reserving property MLS:', reservationError);
+			error = `Unable to reserve an MLS: ${reservationError?.message ?? 'No reservation was returned.'}`;
 			loading = false;
 			cancel();
 			return;
@@ -249,7 +249,7 @@
 			{/if}
 
 			<fieldset class={property.is_active ? 'active' : 'removed'}>
-				<legend>MSL</legend>
+				<legend>MLS</legend>
 				<input type="text" placeholder="ex: CR-001" value={property.msl} readonly />
 			</fieldset>
 
@@ -314,6 +314,9 @@
 			<p>
 				Email and Phone number of a realtor or person selling the property, usually found
 				on a placard in front of the property.
+				{#if !isAdmin && data.user && (!data.user.user_metadata?.full_name || !data.user.user_metadata?.phone)}
+					<a href="/account/profile">Optional: set default name &amp; phone in Account Profile &rarr;</a>
+				{/if}
 			</p>
 		</div>
 

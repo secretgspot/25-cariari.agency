@@ -46,3 +46,23 @@ export function requiredValidator() {
 		return (value !== undefined && value !== null && value !== '') || '✱'
 	}
 }
+
+/**
+ * Validates and normalizes an external HTTP/HTTPS URL (rejecting unsafe protocols).
+ * Returns empty string if blank or invalid.
+ * @param {string | null | undefined} rawUrl
+ * @returns {string}
+ */
+export function normalizeHttpUrl(rawUrl) {
+	const trimmed = String(rawUrl || '').trim();
+	if (!trimmed) return '';
+	const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+	try {
+		const parsed = new URL(candidate);
+		if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+		if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
+		return parsed.toString();
+	} catch {
+		return '';
+	}
+}

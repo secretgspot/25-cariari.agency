@@ -36,28 +36,17 @@
 		</LinkButton>
 	{/if}
 	{#if page.data.is_logged_in}
-		{#if !page.data.is_admin && page.url.pathname != '/inquiries' && (page.data.is_agent || page.data.allow_private_access !== false)}
-			<LinkButton href="/inquiries" underline={false} title="My Listing Leads" class="nav-link">
-				<span class="nav-icon"><Icon kind="email" size="27" /></span>
-				<span class="nav-text">Leads</span>
-			</LinkButton>
-		{/if}
 		{#if page.data.is_admin && page.url.pathname != '/admin'}
 			<LinkButton href="/admin" underline={false} title="Admin Panel" class="nav-link">
 				<span class="nav-icon"><Icon kind="modify" size="27" /></span>
 				<span class="nav-text">Admin</span>
 			</LinkButton>
-		{/if}
-		<form action="/logout" method="post" class="form-logout">
-			{#if page.data.is_admin}<span title="admin">🔥</span>{/if}
-			<LinkButton
-				sound_pattern="logout"
-				underline={false}
-				title="Logout"
-				class="nav-link">
-				<Icon kind="logout" size="21" />
+		{:else if !page.data.is_admin && page.url.pathname != '/account'}
+			<LinkButton href="/account" underline={false} title="My Account" class="nav-link">
+				<span class="nav-icon"><Icon kind="modify" size="27" /></span>
+				<span class="nav-text">Account</span>
 			</LinkButton>
-		</form>
+		{/if}
 	{:else}
 		<LinkButton href="/login" underline={false} title="Login" class="nav-link">
 			<span class="nav-icon"><Icon kind="login" size="27" /></span>
@@ -106,19 +95,6 @@
 			color: var(--text-1);
 			&:hover {
 				color: var(--accent);
-			}
-		}
-
-		.form-logout {
-			display: grid;
-			align-items: stretch;
-			justify-items: end;
-			> span[title='admin'] {
-				font-size: small;
-				grid-area: 1/1;
-			}
-			:global(.nav-link) {
-				grid-area: 1/1;
 			}
 		}
 	}

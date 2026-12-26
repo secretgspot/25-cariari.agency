@@ -1,6 +1,6 @@
 <script>
 	import { enhance } from '$app/forms';
-	import { invalidateAll, replaceState } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -97,13 +97,34 @@
 		if (typeof window === 'undefined') return;
 		const url = new URL(window.location.href);
 		for (const [key, val] of Object.entries(updates)) {
-			if (!val || val === 'all' || (key === 'sort' && val === 'newest') || (key === 'group' && val === 'list')) {
+			if (key === 'property') {
+				url.searchParams.delete('property');
+				if (!val || val === 'all') {
+					url.searchParams.delete('mls');
+				} else {
+					const matchedProp = (data.propertyOptions || []).find((p) => p.id === val);
+					url.searchParams.set('mls', matchedProp?.msl || String(val));
+				}
+				continue;
+			}
+			if (
+				!val ||
+				val === 'all' ||
+				(key === 'sort' && val === 'newest') ||
+				(key === 'group' && val === 'list')
+			) {
 				url.searchParams.delete(key);
 			} else {
 				url.searchParams.set(key, String(val));
 			}
 		}
-		replaceState(url, page.state);
+		goto(url, {
+			state: page.state,
+			shallow: true,
+			replace: true,
+			keepFocus: true,
+			noScroll: true
+		});
 	}
 
 	function setStatusFilter(next) {
@@ -260,7 +281,11 @@
 
 <svelte:head>
 	<title>
-		{mode === 'admin' ? 'Inquiries & Leads' : 'My Inquiries & Leads'} | {siteName}
+		{activePropertyOption
+			? `Inquiries for ${activePropertyOption.msl}`
+			: mode === 'admin'
+				? 'Inquiries & Leads'
+				: 'My Inquiries & Leads'} | {siteName}
 	</title>
 </svelte:head>
 
@@ -269,22 +294,36 @@
 <main class="inquiries-page">
 	<header class="page-header">
 		{#if mode === 'admin'}
-			<AdminBreadcrumb current="Inquiries & Leads" />
+			<AdminBreadcrumb current={activePropertyOption ? `Inquiries · ${activePropertyOption.msl}` : 'Inquiries & Leads'} />
 		{:else}
 			<AdminBreadcrumb
-				current="Inquiries & Leads"
-				parentHref="/properties"
-				parentLabel="Properties"
+				current={activePropertyOption ? `Inquiries · ${activePropertyOption.msl}` : 'Inquiries & Leads'}
+				parentHref={data.is_admin ? '/admin' : '/account'}
+				parentLabel={data.is_admin ? 'Admin Hub' : 'Account'}
 			/>
 		{/if}
 
 		<div class="header-main">
 			<div>
 				<h1 class="gold-text">
-					{mode === 'admin' ? 'Inquiries & Lead Pipeline' : 'My Listing Inquiries'}
+					{#if activePropertyOption}
+						Inquiries for {activePropertyOption.msl}
+					{:else}
+						{mode === 'admin' ? 'Inquiries & Lead Pipeline' : 'My Listing Inquiries'}
+					{/if}
 				</h1>
 				<p class="header-desc">
-					{#if data.is_admin && mode === 'admin'}
+					{#if activePropertyOption}
+						Showing leads for <strong>{activePropertyOption.msl}</strong> ({activePropertyOption.address}).
+						<button
+							type="button"
+							class="inline-reset-link"
+							use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
+							onclick={() => setPropertyFilter('all')}
+						>
+							View all listings
+						</button>
+					{:else if data.is_admin && mode === 'admin'}
 						Review, filter, and triage buyer and renter leads across every listing.
 					{:else if data.is_admin}
 						Viewing all agency leads. Use filters below to focus by agent, listing, or status.
@@ -773,6 +812,18 @@
 		color: var(--text-2);
 		font-size: 0.95rem;
 		margin: var(--size-1) 0 0;
+	}
+
+	.inline-reset-link {
+		margin-left: 8px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: var(--accent);
+		font-size: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	:global(.stats-drill-link) {

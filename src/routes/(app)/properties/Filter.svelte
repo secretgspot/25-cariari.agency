@@ -160,7 +160,7 @@
 
 				<label class="field">
 					<span class="field-label">MLS number</span>
-					<input type="search" name="msl-filter" bind:value={$filterStore.msl} />
+					<input type="search" name="mls-filter" bind:value={$filterStore.msl} />
 				</label>
 			</div>
 		</section>

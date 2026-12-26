@@ -70,7 +70,7 @@
 		</div>
 
 		<div class="intro">
-			<Badge label="msl" direction="row" value={data.property.msl} />
+			<Badge label="MLS" direction="row" value={data.property.msl} />
 			<Badge label="land use" direction="row" value={data.property.land_use} />
 			<Badge label="for" direction="row" value={data.property.property_for} />
 			<!-- <Badge label="active" direction="row" value="{data.property.is_active}" /> -->

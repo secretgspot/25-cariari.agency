@@ -11,21 +11,25 @@
 	/** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
 	let { data, form } = $props();
 
-	// Writable $derived keeps form inputs in sync with server data without an $effect
-	let settings = $derived({
-		site_name: data.settings?.site_name ?? 'Cariari Agency',
-		site_tagline: data.settings?.site_tagline ?? 'Costa Rica Real Estate',
-		contact_email: data.settings?.contact_email ?? 'info@cariari.agency',
-		contact_phone: data.settings?.contact_phone ?? '+506 2222-2222',
-		office_address: data.settings?.office_address ?? 'San José, Costa Rica',
-		default_agent_email: data.settings?.default_agent_email ?? 'agent@cariari.agency',
-		social_facebook: data.settings?.social_facebook ?? '',
-		social_instagram: data.settings?.social_instagram ?? '',
-		social_linkedin: data.settings?.social_linkedin ?? '',
-		social_youtube: data.settings?.social_youtube ?? '',
-		forward_inquiries_to_realtor: Boolean(data.settings?.forward_inquiries_to_realtor),
-		maintenance_mode: Boolean(data.settings?.maintenance_mode),
-		enable_registration: data.settings?.enable_registration ?? true
+	// Writable reactive $state returned via $derived.by avoids binding_property_non_reactive
+	// while re-syncing cleanly when data.settings updates after form submission.
+	let settings = $derived.by(() => {
+		const reactiveSettings = $state({
+			site_name: data.settings?.site_name ?? 'Cariari Agency',
+			site_tagline: data.settings?.site_tagline ?? 'Costa Rica Real Estate',
+			contact_email: data.settings?.contact_email ?? 'info@cariari.agency',
+			contact_phone: data.settings?.contact_phone ?? '+506 2222-2222',
+			office_address: data.settings?.office_address ?? 'San José, Costa Rica',
+			default_agent_email: data.settings?.default_agent_email ?? 'agent@cariari.agency',
+			social_facebook: data.settings?.social_facebook ?? '',
+			social_instagram: data.settings?.social_instagram ?? '',
+			social_linkedin: data.settings?.social_linkedin ?? '',
+			social_youtube: data.settings?.social_youtube ?? '',
+			forward_inquiries_to_realtor: Boolean(data.settings?.forward_inquiries_to_realtor),
+			maintenance_mode: Boolean(data.settings?.maintenance_mode),
+			enable_registration: data.settings?.enable_registration ?? true
+		});
+		return reactiveSettings;
 	});
 
 	let saving = $state(false);

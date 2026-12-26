@@ -1,8 +1,8 @@
 # Cariari Agency — Technical Status
 
-> **Reviewed:** 2026-12-13
-> **Evidence:** Repository source, local production build (`vite build`), Node unit test suite (38/38 passing across 10 suites), `svelte-autofixer`, read-only inspection of schema backups, and prior local/Vercel deployment verification.
-> **Not verified in this pass:** Restore of schema/data dumps to a separate Supabase project; live mobile/browser E2E pass after the latest `/admin/inquiries` and `maintenance_mode` additions.
+> **Reviewed:** 2026-12-20
+> **Evidence:** Repository source, local production build (`vite build`), Node unit test suite (40/40 passing across 11 suites), `svelte-autofixer`, read-only inspection of schema backups, and prior local/Vercel deployment verification.
+> **Not verified in this pass:** Restore of schema/data dumps to a separate Supabase project; live mobile/browser E2E pass after the latest `/account`, `/about` social links, `/admin/inquiries`, and `maintenance_mode` additions.
 
 ## Current implementation
 
@@ -12,9 +12,9 @@
 | Listing management | Authenticated add/edit flows, CompressorJS image uploads, GPS capture, atomic MSL reservation (`reserve_property_msl`), and Admin owner reassignment are implemented. |
 | Inquiries & Lead Pipeline | Public `InquiryForm` with honeypot, rate limiting, and dynamic email routing (`forward_inquiries_to_realtor`). Role-scoped inquiry management is implemented at `/admin/inquiries` (Admins) and `/inquiries` (Agents & allowed Private owners, strictly scoped to `user_id`), with `/admin/stats` and `/[id]` drill-downs. |
 | Admin Console | `/admin` hub, `/admin/stats` market intelligence, `/admin/inquiries`, `/admin/users` (create/edit/suspend/delete with property reassignment), and `/admin/settings` (`site_settings`, `enable_registration`, `maintenance_mode`). |
-| Authentication & Maintenance | Supabase SSR magic-link OTP authentication (`TokenVerification.svelte`), Exclusive Agency Mode (`enable_registration = false`), and `maintenance_mode` HTTP `503` gating (exempting `/login`, `/logout`, and Admins). |
-| API and SEO | Read-only `/api/properties` REST API (with input validation & pagination) and dynamic `/sitemap.xml` are implemented. |
-| Tests and deployment | Node built-in test runner (`npm test`: 38 tests across 10 suites) runs locally; Vercel builds the app on deployment. |
+| Authentication & Profile | Supabase SSR magic-link OTP authentication (`TokenVerification.svelte`), self-service `/account` profile editor (Name, Phone, Email), Exclusive Agency Mode (`enable_registration = false`), and `maintenance_mode` HTTP `503` gating (exempting `/login`, `/logout`, and Admins). |
+| API and SEO | Read-only `/api/properties` REST API (accepting `mls` and legacy `msl` alias, input validation & pagination) and dynamic `/sitemap.xml` are implemented. |
+| Tests and deployment | Node built-in test runner (`npm test`: 40 tests across 11 suites) runs locally; Vercel builds the app on deployment. |
 
 ## Performance measurements (2026-11-05 baseline)
 
@@ -39,5 +39,6 @@ The MapLibre client chunk measures `1,029.18 kB` (`273.62 kB` gzip) in current V
 - Replace process-local public-form rate limiting with a shared, atomic mechanism (current in-memory limit is best-effort per Vercel function instance).
 - Test schema/data dump restore on a disposable Supabase project and decide on a baseline migration workflow. (Do not run `supabase db push` or `migration repair` against production until reviewed.)
 - Review indexes/slow queries and regenerate `src/database.types.ts` from a reviewed canonical schema.
+- **Database `msl` → `mls` rename migration (audit required first):** App UI, URLs, REST API (`?mls=` with `msl` alias), and MCP now standardize on `MLS`, while the database still uses `msl`. Before renaming in Supabase, audit all coupled objects (`properties.msl`, `photos.msl`, `idx_photos_msl`, `properties_preview`, `property_msl_reservations`, `reserve_property_msl`, `confirm_property_msl_reservation`, `enforce_property_msl_reservation`, storage delete trigger `OLD.msl` paths, and `app_storage.insert_photo_bypass_rls`), test on a disposable restore, and deploy app query updates atomically with the SQL migration.
 
 See [README.md](./README.md) for setup and commands and [supabase/README.md](./supabase/README.md) for database migration notes.

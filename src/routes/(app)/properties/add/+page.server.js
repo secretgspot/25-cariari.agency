@@ -137,10 +137,10 @@ export const actions = {
 				reservationToken,
 			)
 		) {
-			console.warn(`❌ Property add rejected: invalid MSL/reservation from user ${userId}`);
+			console.warn(`❌ Property add rejected: invalid MLS/reservation from user ${userId}`);
 			return fail(400, {
 				error: true,
-				message: 'A valid MSL and reservation are required before adding a property.',
+				message: 'A valid MLS and reservation are required before adding a property.',
 				property,
 			});
 		}
@@ -163,19 +163,19 @@ export const actions = {
 				});
 
 			if (reservationError) {
-				console.error(`❌ Unable to confirm MSL ${property.msl} reservation for user ${userId}:`, reservationError.message);
+				console.error(`❌ Unable to confirm MLS ${property.msl} reservation for user ${userId}:`, reservationError.message);
 				return fail(500, {
 					error: true,
-					message: `Unable to confirm the property MSL reservation: ${reservationError.message}`,
+					message: `Unable to confirm the property MLS reservation: ${reservationError.message}`,
 					property,
 				});
 			}
 
 			if (!reservationConfirmed) {
-				console.warn(`⏳ MSL ${property.msl} reservation expired for user ${userId}`);
+				console.warn(`⏳ MLS ${property.msl} reservation expired for user ${userId}`);
 				return fail(409, {
 					error: true,
-					message: 'The MSL reservation expired. Please submit the form again to reserve an available MSL.',
+					message: 'The MLS reservation expired. Please submit the form again to reserve an available MLS.',
 					property,
 				});
 			}

@@ -30,6 +30,7 @@ cariari-agency/
 │   │   │   ├── properties/          # Infinite-scroll listings grid & add form
 │   │   │   ├── [id]/                # Property gallery, specs, map, InquiryForm, edit & print (?qr)
 │   │   │   ├── inquiries/           # Role-scoped Lead & Inquiry inbox (Admins, Agents, allowed Private)
+│   │   │   ├── account/             # Non-admin Account Hub (/account) & Profile (/account/profile)
 │   │   │   ├── admin/               # Admin Hub (/admin), Market Stats (/admin/stats),
 │   │   │   │                        # Inquiries (/admin/inquiries), Users (/admin/users), Settings (/admin/settings)
 │   │   │   └── about/               # Agency information & contact form
@@ -124,7 +125,7 @@ Returns a page of property records from the public `properties_preview` view. Su
 - `building_size_min`, `building_size_max` (number): Minimum and maximum building size in m². A zero size is excluded when using the minimum.
 - `year_built_min`, `year_built_max` (number): Minimum and maximum construction year. A zero year is excluded when using the minimum.
 - `land_use` (string): Case-insensitive partial match.
-- `msl` (string): Case-insensitive partial match, e.g. `CR-003`.
+- `mls` (string): Case-insensitive partial match, e.g. `CR-003` (legacy alias `msl` also supported).
 - `contact_phone`, `contact_realtor`, `contact_email` (string): Case-insensitive partial matches.
 - `sort` (`price`, `created_at`, or `updated_at`) and `order` (`asc` or `desc`): Apply a sort when both are supplied. Without both, results default to `created_at` descending, then `updated_at` descending; ties are ordered by `id` descending.
 - `page` (positive integer, default `1`): One-based results page.
@@ -170,7 +171,7 @@ The public API supports `GET` only. Property creation, editing, delisting, and d
 ## 📄 Core User, Agent & Admin Workflows
 
 1. **Map-First Browse & Infinite Grid:** Interactive MapLibre map on `/` with instant Sale/Rent/Price/Search filters and responsive `Preview` drawer/sheet; `/properties` provides infinite-scroll cards (24 per batch) with filter sync.
-2. **Field-First Listing Flow:** Agents (and Private users when enabled) can compress/upload photos, capture GPS coordinates, reserve an MSL, and publish or edit listings (`/properties/add`, `/[id]/edit`).
+2. **Field-First Listing Flow & Account Hub:** Agents (and Private users when enabled) access their Account Hub at `/account` (with Profile & Contact at `/account/profile` and scoped Leads at `/inquiries`), compress/upload photos, capture GPS coordinates, reserve an MLS, and publish or edit listings (`/properties/add`, `/[id]/edit`).
 3. **Printable Flyers with QR Codes:** `/[id]/print` renders owner + QR sheets, while `/[id]/print?qr` renders the standalone public QR flyer.
 4. **Role-Scoped Lead & Inquiry Management:**
    - Public `InquiryForm` on `/[id]` saves inquiries to `public.inquiries` (with honeypot + rate limiting) and routes email alerts per `site_settings.forward_inquiries_to_realtor`.

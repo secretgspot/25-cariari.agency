@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import Nav from '#lib/Nav.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import { Button } from '#lib/buttons/index.js';
 	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	/** @type {{ data: import('./$types').PageData }} */
@@ -17,9 +18,19 @@
 
 <main class="admin-hub-page">
 	<header class="page-header">
-		<div class="header-badge">
-			<span class="badge-icon">🔥</span>
-			<span class="badge-text">Administrator Control Panel</span>
+		<div class="header-top-row">
+			<div class="header-badge">
+				<span class="badge-icon">🔥</span>
+				<span class="badge-text">Administrator Control Panel</span>
+			</div>
+			<form action="/logout" method="POST">
+				<Button type="submit" size="small" shadow class="red" sound_pattern="logout">
+					{#snippet icon()}
+						<Icon kind="logout" size="16" />
+					{/snippet}
+					Log Out
+				</Button>
+			</form>
 		</div>
 		<h1 class="gold-text">Agency Administration</h1>
 		<p class="header-desc">
@@ -168,6 +179,14 @@
 		padding-bottom: var(--size-5);
 		width: 100%;
 		box-sizing: border-box;
+	}
+
+	.header-top-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--size-3);
 	}
 
 	.header-badge {

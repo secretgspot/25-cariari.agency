@@ -274,7 +274,7 @@
 			{/if}
 
 			<fieldset class={propertyData.is_active ? 'active' : 'removed'}>
-				<legend>MSL</legend>
+				<legend>MLS</legend>
 				<input
 					type="text"
 					placeholder="ex: CR-001"

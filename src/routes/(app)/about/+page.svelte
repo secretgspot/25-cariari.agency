@@ -5,9 +5,21 @@
 	import Nav from '#lib/Nav.svelte';
 	import Contact from '#lib/Contact.svelte';
 	import { LinkButton } from '#lib/buttons/index.js';
+	import { normalizeHttpUrl } from '#lib/utils/validators.js';
+	import { tapFeedback } from '#lib/utils/feedback.js';
 
 	let { data, form } = $props();
 	const siteName = $derived(page.data.siteSettings?.site_name || 'Cariari Agency');
+
+	const socialLinks = $derived.by(() => {
+		const s = page.data.siteSettings || {};
+		return [
+			{ id: 'facebook', label: 'Facebook', url: normalizeHttpUrl(s.social_facebook) },
+			{ id: 'instagram', label: 'Instagram', url: normalizeHttpUrl(s.social_instagram) },
+			{ id: 'linkedin', label: 'LinkedIn', url: normalizeHttpUrl(s.social_linkedin) },
+			{ id: 'youtube', label: 'YouTube', url: normalizeHttpUrl(s.social_youtube) }
+		].filter((item) => Boolean(item.url));
+	});
 </script>
 
 <svelte:head>
@@ -43,6 +55,26 @@
 		For any questions about advertising or anything else, please don't hesitate to contact
 		us below.
 	</p>
+
+	{#if socialLinks.length > 0}
+		<section class="social-section" aria-label="Official social media profiles">
+			<h2 class="gold-text">Connect With Us</h2>
+			<div class="social-links">
+				{#each socialLinks as item (item.id)}
+					<a
+						href={item.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="social-pill"
+						use:tapFeedback={{ sound: 'tick', buzz: 'tick' }}
+					>
+						<span>{item.label}</span>
+						<span class="social-arrow" aria-hidden="true">&#8599;</span>
+					</a>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<blockquote>
 		<i>— {siteName}</i>
@@ -155,5 +187,47 @@
 		font-family: cursive;
 		margin-inline: 0;
 		/* grid-column: 1 / -1; */
+	}
+
+	.social-section {
+		margin-block: var(--size-6) var(--size-2);
+		display: flex;
+		flex-direction: column;
+		gap: var(--size-3);
+	}
+
+	.social-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--size-2);
+	}
+
+	.social-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 16px;
+		border-radius: var(--radius-round);
+		border: 1px solid var(--surface-3);
+		background: var(--surface-2);
+		color: var(--text-1);
+		text-decoration: none;
+		font-size: 0.92rem;
+		font-weight: 600;
+		transition:
+			border-color var(--transition),
+			color var(--transition),
+			transform var(--transition);
+	}
+
+	.social-pill:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+		transform: translateY(-1px);
+	}
+
+	.social-arrow {
+		font-size: 0.85em;
+		opacity: 0.75;
 	}
 </style>

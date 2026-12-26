@@ -22,9 +22,11 @@
 	const canManageListing = $derived(Boolean(data?.can_manage_listing ?? isAdmin));
 	const inquirySummary = $derived(data?.inquiry_summary ?? null);
 	const leadsHref = $derived(
-		isAdmin
-			? `/admin/inquiries?property=${property.id}`
-			: `/inquiries?property=${property.id}`,
+		`${isAdmin ? '/admin/inquiries' : '/inquiries'}?${
+			property.msl
+				? `mls=${encodeURIComponent(property.msl)}`
+				: `property=${encodeURIComponent(property.id)}`
+		}`
 	);
 
 	function formatPrice(amount) {

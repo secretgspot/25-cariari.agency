@@ -20,7 +20,7 @@
  * @apiParam {String} [land_use] Filter by land use (partial match).
  * @apiParam {Number} [building_size_min] Minimum building size.
  * @apiParam {Number} [building_size_max] Maximum building size.
- * @apiParam {String} [msl] Filter by MLS number (partial match).
+ * @apiParam {String} [mls] Filter by MLS number (partial match; legacy alias `msl` also supported).
  * @apiParam {String} [sort] Field to sort by (e.g., "price", "created_at").
  * @apiParam {String} [order] Sort order ("asc" or "desc").
  * @apiParam {Number} [page=1] One-based result page.
@@ -47,11 +47,11 @@ const NUMERIC_FILTERS = [
 	{ param: 'building_size_max', column: 'building_size', method: 'lte' }
 ];
 const TEXT_FILTERS = [
-	'contact_phone',
-	'contact_realtor',
-	'contact_email',
-	'land_use',
-	'msl'
+	{ param: 'contact_phone', column: 'contact_phone' },
+	{ param: 'contact_realtor', column: 'contact_realtor' },
+	{ param: 'contact_email', column: 'contact_email' },
+	{ param: 'land_use', column: 'land_use' },
+	{ param: 'mls', column: 'msl', aliases: ['msl'] }
 ];
 
 function filterError(message) {
@@ -120,16 +120,26 @@ function validateFilters(searchParams) {
 		propertyFor = normalized === 'sale' ? 'Sale' : 'Rent';
 	}
 
-	for (const param of TEXT_FILTERS) {
-		const values = searchParams.getAll(param);
+	for (const { param, aliases = [] } of TEXT_FILTERS) {
+		const primaryValues = searchParams.getAll(param);
+		const aliasHits = aliases.flatMap((alias) =>
+			searchParams.getAll(alias).map((val) => ({ name: alias, val }))
+		);
+
+		if (primaryValues.length && aliasHits.length) {
+			return { error: `Supply either ${param} or ${aliases[0]}, not both.` };
+		}
+
+		const sourceParam = primaryValues.length ? param : aliasHits[0]?.name;
+		const values = primaryValues.length ? primaryValues : aliasHits.map((h) => h.val);
 		if (!values.length) continue;
 		if (values.length !== 1) {
-			return { error: `${param} must be supplied only once.` };
+			return { error: `${sourceParam} must be supplied only once.` };
 		}
 		const value = values[0].trim();
 		if (!value || value.length > MAX_FILTER_TEXT_LENGTH || /[\u0000-\u001f\u007f]/.test(value)) {
 			return {
-				error: `${param} must contain between 1 and ${MAX_FILTER_TEXT_LENGTH} characters without control characters.`
+				error: `${sourceParam} must contain between 1 and ${MAX_FILTER_TEXT_LENGTH} characters without control characters.`
 			};
 		}
 		textValues[param] = value;
@@ -179,10 +189,10 @@ export async function GET(event) {
 		query = query[method](column, value);
 		if (excludeZero) query = query.gt(column, 0);
 	}
-	for (const param of TEXT_FILTERS) {
+	for (const { param, column } of TEXT_FILTERS) {
 		const value = filters.textValues[param];
 		if (value !== undefined) {
-			query = query.ilike(param, `%${value}%`);
+			query = query.ilike(column, `%${value}%`);
 		}
 	}
 

@@ -80,8 +80,10 @@ export async function loadScopedInquiries(event, { adminOnly = false } = {}) {
 
 	const accessibleProperties = propertiesData || [];
 	const propById = new Map();
+	const propByMsl = new Map();
 	for (const p of accessibleProperties) {
 		if (p?.id) propById.set(p.id, p);
+		if (p?.msl) propByMsl.set(String(p.msl).trim().toLowerCase(), p);
 	}
 
 	// 2. For Admins, map owner user_id -> display info for the Owner/Agent filter
@@ -206,15 +208,26 @@ export async function loadScopedInquiries(event, { adminOnly = false } = {}) {
 		ownerOptions.sort((a, b) => a.label.localeCompare(b.label));
 	}
 
-	// 6. Sanitize initial URL query parameters (anti-probing: ignore unowned property IDs)
+	// 6. Sanitize initial URL query parameters (anti-probing: ignore unowned property IDs/MLS)
 	const params = event.url.searchParams;
 	const rawStatus = (params.get('status') || 'all').toLowerCase();
 	const initialStatus =
 		rawStatus === 'all' || VALID_INQUIRY_STATUSES.includes(rawStatus) ? rawStatus : 'all';
 
-	const rawProperty = params.get('property') || 'all';
-	const initialProperty =
-		rawProperty !== 'all' && propById.has(rawProperty) ? rawProperty : 'all';
+	const rawMls = (params.get('mls') || '').trim();
+	const rawProperty = (params.get('property') || '').trim();
+	let initialProperty = 'all';
+	if (rawMls) {
+		const byMsl = propByMsl.get(rawMls.toLowerCase());
+		if (byMsl?.id) initialProperty = byMsl.id;
+	} else if (rawProperty && rawProperty !== 'all') {
+		if (propById.has(rawProperty)) {
+			initialProperty = rawProperty;
+		} else {
+			const byMsl = propByMsl.get(rawProperty.toLowerCase());
+			if (byMsl?.id) initialProperty = byMsl.id;
+		}
+	}
 
 	const rawOwner = params.get('owner') || 'all';
 	const initialOwner =

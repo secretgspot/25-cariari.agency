@@ -310,7 +310,7 @@
 								</div>
 							</a>
 							<a
-								href="/admin/inquiries?property={prop.id}"
+								href="/admin/inquiries?mls={encodeURIComponent(prop.msl || prop.id)}"
 								class="inquiry-badge"
 								title="Manage {prop.inquiryCount} {prop.inquiryCount === 1 ? 'inquiry' : 'inquiries'} for {prop.msl}"
 							>

@@ -170,5 +170,13 @@ describe('GET /api/properties filter validation', () => {
 		assert.ok(calls.some(([name, column, value]) =>
 			name === 'ilike' && column === 'msl' && value === '%CR-003%'
 		));
+
+		// Preferred `mls` query parameter maps cleanly to DB column `msl`
+		const mlsMock = createSupabaseMock();
+		const mlsRes = await get('?mls=CR-131', mlsMock.client);
+		assert.equal(mlsRes.status, 200);
+		assert.ok(mlsMock.calls.some(([name, column, value]) =>
+			name === 'ilike' && column === 'msl' && value === '%CR-131%'
+		));
 	});
 });
