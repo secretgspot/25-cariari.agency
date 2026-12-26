@@ -1,10 +1,15 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/env';
+	import { page } from '$app/state';
 	import { get } from 'svelte/store';
 	import maplibregl from 'maplibre-gl';
 	import { effectiveTheme, settings } from '#lib/settings/settings.js';
-	import { normalizePosition, isValidPosition } from '#lib/utils/mapUtils.js';
+	import {
+		normalizePosition,
+		isValidPosition,
+		resolveSiteMapConfig
+	} from '#lib/utils/mapUtils.js';
 
 	/** @type {{ position: { lat: number|string, lng: number|string }, zoom?: number }} */
 	let { position, zoom = 14 } = $props();
@@ -19,12 +24,6 @@
 
 	const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 	const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
-
-	// Bounds matching the main map route on Cariari
-	const MAIN_MAX_BOUNDS = [
-		[-84.1789, 9.962],
-		[-84.1423, 9.9802],
-	];
 
 	function resolveThemeMode() {
 		if (typeof window === 'undefined') return 'light';
@@ -66,16 +65,24 @@
 	}
 
 	function resolveMaxBounds(coords) {
-		if (!coords) return MAIN_MAX_BOUNDS;
+		const activeConfig = resolveSiteMapConfig(page.data.siteSettings);
+		const baseBounds = activeConfig.bounds;
+		if (!coords) return baseBounds || undefined;
 		const [lng, lat] = coords;
+		if (!baseBounds) {
+			return [
+				[lng - 0.02, lat - 0.02],
+				[lng + 0.02, lat + 0.02]
+			];
+		}
 		return [
 			[
-				Math.min(MAIN_MAX_BOUNDS[0][0], lng - 0.005),
-				Math.min(MAIN_MAX_BOUNDS[0][1], lat - 0.005),
+				Math.min(baseBounds[0][0], lng - 0.005),
+				Math.min(baseBounds[0][1], lat - 0.005),
 			],
 			[
-				Math.max(MAIN_MAX_BOUNDS[1][0], lng + 0.005),
-				Math.max(MAIN_MAX_BOUNDS[1][1], lat + 0.005),
+				Math.max(baseBounds[1][0], lng + 0.005),
+				Math.max(baseBounds[1][1], lat + 0.005),
 			],
 		];
 	}

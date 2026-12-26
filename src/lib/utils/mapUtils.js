@@ -165,3 +165,68 @@ export const isMarkerSelected = (id, msl, selected) => {
 	const sel = String(selected).toLowerCase();
 	return id === selected || (msl && msl.toLowerCase() === sel);
 };
+
+export const DEFAULT_MAP_CENTER = { lat: 9.97088, lng: -84.16046 };
+export const DEFAULT_MAP_BOUNDS = [
+	[-84.1789, 9.962],
+	[-84.1423, 9.9842]
+];
+
+/**
+ * Resolves default map center and optional bounds from `siteSettings`.
+ * Falls back safely to default coordinates if any value is missing or invalid.
+ * @param {Record<string, any> | null | undefined} siteSettings
+ * @returns {{
+ *   center: { lat: number, lng: number },
+ *   centerLngLat: [number, number],
+ *   boundsEnabled: boolean,
+ *   bounds: [[number, number], [number, number]] | null
+ * }}
+ */
+export function resolveSiteMapConfig(siteSettings) {
+	const s = siteSettings || {};
+	const lat = Number(s.map_center_lat);
+	const lng = Number(s.map_center_lng);
+	const center =
+		Number.isFinite(lat) &&
+		Number.isFinite(lng) &&
+		lat >= -90 &&
+		lat <= 90 &&
+		lng >= -180 &&
+		lng <= 180
+			? { lat, lng }
+			: DEFAULT_MAP_CENTER;
+
+	const boundsEnabled = s.map_bounds_enabled !== false;
+	let bounds = null;
+	if (boundsEnabled) {
+		const swLat = Number(s.map_bounds_sw_lat);
+		const swLng = Number(s.map_bounds_sw_lng);
+		const neLat = Number(s.map_bounds_ne_lat);
+		const neLng = Number(s.map_bounds_ne_lng);
+		const validBounds =
+			Number.isFinite(swLat) &&
+			Number.isFinite(swLng) &&
+			Number.isFinite(neLat) &&
+			Number.isFinite(neLng) &&
+			swLat >= -90 &&
+			neLat <= 90 &&
+			swLng >= -180 &&
+			neLng <= 180 &&
+			swLat < neLat &&
+			swLng < neLng;
+		bounds = validBounds
+			? [
+					[swLng, swLat],
+					[neLng, neLat]
+				]
+			: DEFAULT_MAP_BOUNDS;
+	}
+
+	return {
+		center,
+		centerLngLat: [center.lng, center.lat],
+		boundsEnabled,
+		bounds
+	};
+}

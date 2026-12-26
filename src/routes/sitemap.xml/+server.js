@@ -1,23 +1,28 @@
-
 import { error } from '@sveltejs/kit';
+import { getSiteSettings } from '#lib/server/siteSettings.js';
+import { normalizeHttpUrl } from '#lib/utils/validators.js';
 
-const site = 'https://cariari.agency';
+export async function GET({ locals, url }) {
+	const supabaseClient = locals.supabase;
 
-export async function GET({ locals }) {
-    const supabaseClient = locals.supabase;
+	const [{ data: properties, error: err }, siteSettings] = await Promise.all([
+		supabaseClient
+			.from('properties_preview')
+			.select('id, updated_at')
+			.eq('is_active', true)
+			.order('created_at', { ascending: false }),
+		locals.getSiteSettings ? locals.getSiteSettings() : getSiteSettings(supabaseClient)
+	]);
 
-    const { data: properties, error: err } = await supabaseClient
-        .from('properties_preview')
-        .select('id, updated_at')
-        .order('created_at', { ascending: false });
+	if (err) {
+		error(500, `Error fetching properties: ${err.message}`);
+	}
 
-    if (err) {
-        error(500, `Error fetching properties: ${err.message}`);
-    }
+	const configuredBase = normalizeHttpUrl(siteSettings?.site_url).replace(/\/$/, '');
+	const site = configuredBase || url.origin;
+	const pages = ['about', 'properties'];
 
-    const pages = ['about', 'properties'];
-
-    const sitemap = `<?xml version="1.0" encoding="UTF-8" ?>
+	const sitemap = `<?xml version="1.0" encoding="UTF-8" ?>
 <urlset
     xmlns="https://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xhtml="https://www.w3.org/1999/xhtml"
@@ -32,19 +37,19 @@ export async function GET({ locals }) {
         <priority>0.7</priority>
     </url>
     ${pages
-        .map(
-            (page) => `
+			.map(
+				(pagePath) => `
     <url>
-        <loc>${site}/${page}</loc>
+        <loc>${site}/${pagePath}</loc>
         <changefreq>daily</changefreq>
         <priority>0.7</priority>
     </url>
     `
-        )
-        .join('')}
-    ${properties
-        .map(
-            (property) => `
+			)
+			.join('')}
+    ${(properties || [])
+			.map(
+				(property) => `
     <url>
         <loc>${site}/${property.id}</loc>
         <changefreq>weekly</changefreq>
@@ -52,13 +57,13 @@ export async function GET({ locals }) {
         <priority>0.5</priority>
     </url>
     `
-        )
-        .join('')}
+			)
+			.join('')}
 </urlset>`;
 
-    return new Response(sitemap, {
-        headers: {
-            'Content-Type': 'application/xml',
-        },
-    });
+	return new Response(sitemap, {
+		headers: {
+			'Content-Type': 'application/xml'
+		}
+	});
 }

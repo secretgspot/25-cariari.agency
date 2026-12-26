@@ -1,9 +1,14 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/env';
+	import { page } from '$app/state';
 	import maplibregl from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
-	import { isValidPosition, normalizePosition } from '#lib/utils/mapUtils.js';
+	import {
+		isValidPosition,
+		normalizePosition,
+		resolveSiteMapConfig
+	} from '#lib/utils/mapUtils.js';
 
 	let { position = $bindable({}) } = $props();
 
@@ -14,11 +19,6 @@
 	let resizeObserver;
 	let lastPositionKey = null;
 
-	const DEFAULT_POSITION = { lat: 9.97088, lng: -84.16046 };
-	const PICKER_MAX_BOUNDS = [
-		[-84.1789, 9.962],
-		[-84.1423, 9.9802],
-	];
 	const SATELLITE_STYLE = {
 		version: 8,
 		sources: {
@@ -64,19 +64,20 @@
 	}
 
 	function initializeMap() {
+		const activeConfig = resolveSiteMapConfig(page.data.siteSettings);
 		const normalizedPosition = normalizePosition(position);
 		const initialPosition = isValidPosition(normalizedPosition)
 			? normalizedPosition
-			: DEFAULT_POSITION;
+			: activeConfig.center;
 
 		mapInstance = new maplibregl.Map({
 			container: mapElement,
 			style: SATELLITE_STYLE,
 			center: [initialPosition.lng, initialPosition.lat],
-			zoom: 15,
-			minZoom: 15,
+			zoom: activeConfig.bounds ? 15 : 13,
+			minZoom: activeConfig.bounds ? 15 : 2,
 			maxZoom: 18,
-			maxBounds: PICKER_MAX_BOUNDS,
+			maxBounds: activeConfig.bounds || undefined,
 			attributionControl: false,
 			scrollZoom: true,
 			dragRotate: false,

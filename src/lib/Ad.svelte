@@ -1,5 +1,8 @@
 <script>
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { PUBLIC_AD_SERVER_URL } from '$app/env/public';
+	import { normalizeHttpUrl } from '#lib/utils/validators.js';
 
 	/**
 	 * @typedef {Object} AdConfig
@@ -13,32 +16,33 @@
 	 * @property {boolean} [active] - Whether the ad is currently active
 	 */
 
+	const adsEnabled = $derived(page.data.siteSettings?.ads_enabled !== false);
+	const adServerUrl = $derived(
+		normalizeHttpUrl(page.data.siteSettings?.ad_server_url || PUBLIC_AD_SERVER_URL || '').replace(
+			/\/$/,
+			''
+		)
+	);
+
 	/** @type {AdConfig | null} */
 	let selectedAd = $state(null);
 	let impressionLogged = $state(false);
 
 	async function logImpression(ad) {
-		if (impressionLogged || !ad.id) return;
+		if (impressionLogged || !ad.id || !adServerUrl) return;
 
 		impressionLogged = true;
 
 		try {
-			const response = await fetch(
-				`https://25-ad-agency.vercel.app/ads/${ad.id}/impression`,
-				{
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					},
-				},
-			);
+			const response = await fetch(`${adServerUrl}/ads/${encodeURIComponent(ad.id)}/impression`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			});
 
 			if (!response.ok) {
-				console.error(
-					'Failed to log ad impression:',
-					response.status,
-					response.statusText,
-				);
+				console.error('Failed to log ad impression:', response.status, response.statusText);
 			}
 		} catch (error) {
 			console.error('Error logging ad impression:', error);
@@ -46,14 +50,14 @@
 	}
 
 	async function logClick(ad) {
-		if (!ad.id) return;
+		if (!ad.id || !adServerUrl) return;
 
 		try {
-			const response = await fetch(`https://25-ad-agency.vercel.app/ads/${ad.id}/click`, {
+			const response = await fetch(`${adServerUrl}/ads/${encodeURIComponent(ad.id)}/click`, {
 				method: 'POST',
 				headers: {
-					'Content-Type': 'application/json',
-				},
+					'Content-Type': 'application/json'
+				}
 			});
 
 			if (!response.ok) {
@@ -65,8 +69,10 @@
 	}
 
 	onMount(async () => {
+		if (!adsEnabled || !adServerUrl) return;
+
 		try {
-			const response = await fetch('https://25-ad-agency.vercel.app/ad');
+			const response = await fetch(`${adServerUrl}/ad`);
 			if (!response.ok) {
 				if (response.status === 404) {
 					selectedAd = null;
@@ -83,38 +89,42 @@
 	});
 
 	$effect(() => {
-		if (selectedAd && !impressionLogged) {
+		if (adsEnabled && adServerUrl && selectedAd && !impressionLogged) {
 			const timeoutId = setTimeout(() => logImpression(selectedAd), 1000);
 			return () => clearTimeout(timeoutId);
 		}
 	});
 </script>
 
-{#if selectedAd}
-	<a
-		class="advertising"
-		style="width:{selectedAd.width}px; height:{selectedAd.height}px; aspect-ratio:{selectedAd.width}/{selectedAd.height};"
-		href={selectedAd.href}
-		target="_blank"
-		rel="noopener noreferrer"
-		title={selectedAd.title}
-		aria-label={selectedAd.title}
-		onclick={() => logClick(selectedAd)}>
-		<img
-			src={selectedAd.file}
-			alt={selectedAd.title}
-			width={selectedAd.width}
-			height={selectedAd.height}
-			loading="lazy"
-			decoding="async" />
-	</a>
-{:else}
-	<div class="advertising-placeholder" aria-label="Advertisement placeholder">
-		<small class="placeholder-text">
-			Space for Ad<br />
-			<span class="ad-text">AD</span>
-		</small>
-	</div>
+{#if adsEnabled}
+	{#if selectedAd}
+		<a
+			class="advertising"
+			style="width:{selectedAd.width}px; height:{selectedAd.height}px; aspect-ratio:{selectedAd.width}/{selectedAd.height};"
+			href={selectedAd.href}
+			target="_blank"
+			rel="noopener noreferrer"
+			title={selectedAd.title}
+			aria-label={selectedAd.title}
+			onclick={() => logClick(selectedAd)}
+		>
+			<img
+				src={selectedAd.file}
+				alt={selectedAd.title}
+				width={selectedAd.width}
+				height={selectedAd.height}
+				loading="lazy"
+				decoding="async"
+			/>
+		</a>
+	{:else}
+		<div class="advertising-placeholder" aria-label="Advertisement placeholder">
+			<small class="placeholder-text">
+				Space for Ad<br />
+				<span class="ad-text">AD</span>
+			</small>
+		</div>
+	{/if}
 {/if}
 
 <style>

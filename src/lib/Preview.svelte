@@ -1,5 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Badge from '#lib/Badge.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import Ad from '#lib/Ad.svelte';
@@ -146,9 +147,11 @@
 			</p>
 		{/if}
 
-		<div class="commercial-wrapper">
-			<Ad />
-		</div>
+		{#if page.data.siteSettings?.ads_enabled !== false}
+			<div class="commercial-wrapper">
+				<Ad />
+			</div>
+		{/if}
 	</div>
 
 	<footer>

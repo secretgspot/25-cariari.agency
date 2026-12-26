@@ -1,10 +1,12 @@
 <script>
 	import { onDestroy, onMount } from 'svelte';
 	import { browser } from '$app/env';
+	import { page } from '$app/state';
 	import { get } from 'svelte/store';
 	import maplibregl from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { effectiveTheme, settings } from '#lib/settings/settings.js';
+	import { resolveSiteMapConfig } from '#lib/utils/mapUtils.js';
 	import Marker from '#lib/map/Marker.svelte';
 	import MapControls from '#lib/map/MapControls.svelte';
 
@@ -16,12 +18,6 @@
 	let currentLayer = $state('default');
 	let currentTheme = 'light';
 	let preSelectionZoom = null;
-
-	const defaultCenter = [-84.16046, 9.97088];
-	const maxBounds = [
-		[-84.1789, 9.962],
-		[-84.1423, 9.9842],
-	];
 
 	const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 	const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
@@ -134,14 +130,15 @@
 		const initialSettings = get(settings);
 		currentLayer = initialSettings?.map_layer === 'satellite' ? 'satellite' : 'default';
 		currentTheme = resolveThemeMode();
+		const activeConfig = resolveSiteMapConfig(page.data.siteSettings);
 		mapInstance = new maplibregl.Map({
 			container: mapElement,
 			style: resolveStyle(currentLayer),
-			center: defaultCenter,
-			zoom: 15,
-			minZoom: 15,
+			center: activeConfig.centerLngLat,
+			zoom: activeConfig.bounds ? 15 : 12,
+			minZoom: activeConfig.bounds ? 15 : 2,
 			maxZoom: 18,
-			maxBounds,
+			maxBounds: activeConfig.bounds || undefined,
 			pixelRatio: window.matchMedia('(pointer: coarse)').matches
 				? Math.min(window.devicePixelRatio || 1, 1.5)
 				: undefined,

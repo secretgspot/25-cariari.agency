@@ -37,6 +37,7 @@ describe('form field helpers', () => {
 			name: '<img src=x onerror=alert(1)>',
 			email: 'agent@example.com',
 			message: '<script>alert(1)</script>',
+			siteName: 'Pacific Coast Realty',
 		});
 		const inquiry = createInquiryEmail({
 			msl: 'CR-001',
@@ -45,11 +46,14 @@ describe('form field helpers', () => {
 			email: 'buyer@example.com',
 			phone: '555-0100',
 			message: '<script>alert(1)</script>',
+			siteName: 'Pacific Coast Realty',
 		});
 
 		assert.match(contact.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
 		assert.match(contact.html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+		assert.match(contact.subject, /^Pacific Coast Realty message from/);
 		assert.match(inquiry.html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+		assert.match(inquiry.html, /Pacific Coast Realty/);
 		assert.equal(contact.text.includes('<script>'), true);
 		assert.equal(inquiry.text.includes('<script>'), true);
 		assert.match(contact.subject, /agent@example\.com/);

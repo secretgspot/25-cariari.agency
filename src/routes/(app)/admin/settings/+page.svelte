@@ -17,10 +17,21 @@
 		const reactiveSettings = $state({
 			site_name: data.settings?.site_name ?? 'Cariari Agency',
 			site_tagline: data.settings?.site_tagline ?? 'Costa Rica Real Estate',
+			site_url: data.settings?.site_url ?? '',
 			contact_email: data.settings?.contact_email ?? 'info@cariari.agency',
 			contact_phone: data.settings?.contact_phone ?? '+506 2222-2222',
 			office_address: data.settings?.office_address ?? 'San José, Costa Rica',
 			default_agent_email: data.settings?.default_agent_email ?? 'agent@cariari.agency',
+			google_analytics_id: data.settings?.google_analytics_id ?? '',
+			ads_enabled: data.settings?.ads_enabled ?? true,
+			ad_server_url: data.settings?.ad_server_url ?? '',
+			map_center_lat: data.settings?.map_center_lat ?? 9.97088,
+			map_center_lng: data.settings?.map_center_lng ?? -84.16046,
+			map_bounds_enabled: data.settings?.map_bounds_enabled ?? true,
+			map_bounds_sw_lat: data.settings?.map_bounds_sw_lat ?? 9.962,
+			map_bounds_sw_lng: data.settings?.map_bounds_sw_lng ?? -84.1789,
+			map_bounds_ne_lat: data.settings?.map_bounds_ne_lat ?? 9.9842,
+			map_bounds_ne_lng: data.settings?.map_bounds_ne_lng ?? -84.1423,
 			social_facebook: data.settings?.social_facebook ?? '',
 			social_instagram: data.settings?.social_instagram ?? '',
 			social_linkedin: data.settings?.social_linkedin ?? '',
@@ -237,6 +248,30 @@
 						placeholder="San José, Costa Rica"
 					/>
 				</div>
+
+				<div class="field-group">
+					<label for="site_url">Canonical Website URL</label>
+					<input
+						type="url"
+						id="site_url"
+						name="site_url"
+						bind:value={settings.site_url}
+						placeholder="https://youragency.com"
+					/>
+					<small class="field-hint">Used for SEO sitemap &amp; structured data. Leave blank to auto-detect request domain.</small>
+				</div>
+
+				<div class="field-group">
+					<label for="google_analytics_id">Google Analytics Tag (GA4)</label>
+					<input
+						type="text"
+						id="google_analytics_id"
+						name="google_analytics_id"
+						bind:value={settings.google_analytics_id}
+						placeholder="G-XXXXXXXXXX"
+					/>
+					<small class="field-hint">Optional Google Analytics measurement ID. Leave blank to disable tracking.</small>
+				</div>
 			</div>
 		</section>
 
@@ -247,7 +282,7 @@
 					<span class="section-icon"><Icon kind="properties" size="24" /></span>
 					<div>
 						<h2>Social Media Profiles</h2>
-						<span class="card-subtitle">Official agency social links displayed in footer and about pages</span>
+						<span class="card-subtitle">Official agency social links displayed on the About page when provided</span>
 					</div>
 				</div>
 			</div>
@@ -299,19 +334,150 @@
 			</div>
 		</section>
 
-		<!-- 4. SYSTEM CONTROLS -->
+		<!-- 4. MAP DEFAULTS & REGION BOUNDS -->
+		<section class="card">
+			<div class="card-header">
+				<div class="card-title-group">
+					<span class="section-icon"><Icon kind="map" size="24" /></span>
+					<div>
+						<h2>Map Defaults &amp; Region Bounds</h2>
+						<span class="card-subtitle">Configure the default map center and optional boundary lock for your market area</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="system-toggles-grid" style="margin-bottom: var(--size-4);">
+				<div class="toggle-item">
+					<div class="toggle-item-info">
+						<label for="map_bounds_enabled" class="toggle-title">Restrict Map Panning to Region Bounds</label>
+						<p class="toggle-description">
+							When ON, visitors and the listing map picker stay within the Southwest / Northeast coordinates below. Turn OFF for unrestricted regional or country-wide browsing.
+						</p>
+					</div>
+					<Toggle
+						name="map_bounds_enabled"
+						bind:checked={settings.map_bounds_enabled}
+						label={settings.map_bounds_enabled ? 'Locked' : 'Open'}
+						kind="flip"
+						colored
+						on="ON"
+						off="OFF"
+					/>
+				</div>
+			</div>
+
+			<div class="grid-form">
+				<div class="field-group">
+					<label for="map_center_lat">Default Center Latitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_center_lat"
+						name="map_center_lat"
+						bind:value={settings.map_center_lat}
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="map_center_lng">Default Center Longitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_center_lng"
+						name="map_center_lng"
+						bind:value={settings.map_center_lng}
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="map_bounds_sw_lat">Southwest Bound Latitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_bounds_sw_lat"
+						name="map_bounds_sw_lat"
+						bind:value={settings.map_bounds_sw_lat}
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="map_bounds_sw_lng">Southwest Bound Longitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_bounds_sw_lng"
+						name="map_bounds_sw_lng"
+						bind:value={settings.map_bounds_sw_lng}
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="map_bounds_ne_lat">Northeast Bound Latitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_bounds_ne_lat"
+						name="map_bounds_ne_lat"
+						bind:value={settings.map_bounds_ne_lat}
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="map_bounds_ne_lng">Northeast Bound Longitude</label>
+					<input
+						type="number"
+						step="any"
+						id="map_bounds_ne_lng"
+						name="map_bounds_ne_lng"
+						bind:value={settings.map_bounds_ne_lng}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<!-- 5. SYSTEM & ADVERTISING CONTROLS -->
 		<section class="card">
 			<div class="card-header">
 				<div class="card-title-group">
 					<span class="section-icon"><Icon kind="info" size="24" /></span>
 					<div>
-						<h2>Platform Controls</h2>
-						<span class="card-subtitle">Maintenance switches and account registration access</span>
+						<h2>Platform &amp; Advertising Controls</h2>
+						<span class="card-subtitle">Maintenance switches, account registration access, and ad slot configuration</span>
 					</div>
 				</div>
 			</div>
 
 			<div class="system-toggles-grid">
+				<div class="toggle-item">
+					<div class="toggle-item-info">
+						<label for="ads_enabled" class="toggle-title">Show Partner Ad Slots</label>
+						<p class="toggle-description">
+							Displays ad banners on property previews and detail pages. Turn OFF to hide ad slots completely.
+						</p>
+					</div>
+					<Toggle
+						name="ads_enabled"
+						bind:checked={settings.ads_enabled}
+						label={settings.ads_enabled ? 'Visible' : 'Hidden'}
+						kind="flip"
+						colored
+						on="ON"
+						off="OFF"
+					/>
+				</div>
+
+				<div class="field-group">
+					<label for="ad_server_url">Ad Server Base URL (Optional)</label>
+					<input
+						type="url"
+						id="ad_server_url"
+						name="ad_server_url"
+						bind:value={settings.ad_server_url}
+						placeholder="https://ads.youragency.com"
+					/>
+					<small class="field-hint">Endpoint serving `/ad`, `/ads/:id/impression`, and `/ads/:id/click`. Leave blank to show a clean placeholder (or override via `PUBLIC_AD_SERVER_URL`).</small>
+				</div>
+
 				<div class="toggle-item">
 					<div class="toggle-item-info">
 						<label for="maintenance_mode" class="toggle-title">Maintenance Mode</label>

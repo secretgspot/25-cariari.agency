@@ -198,6 +198,8 @@ export type Database = {
       };
       site_settings: {
         Row: {
+          ad_server_url: string | null;
+          ads_enabled: boolean;
           allowed_image_types: string;
           contact_email: string;
           contact_phone: string | null;
@@ -205,16 +207,25 @@ export type Database = {
           default_agent_email: string;
           enable_registration: boolean;
           forward_inquiries_to_realtor: boolean;
+          google_analytics_id: string | null;
           google_maps_api_key: string | null;
           id: number;
           items_per_page: number;
           maintenance_mode: boolean;
+          map_bounds_enabled: boolean;
+          map_bounds_ne_lat: number;
+          map_bounds_ne_lng: number;
+          map_bounds_sw_lat: number;
+          map_bounds_sw_lng: number;
+          map_center_lat: number;
+          map_center_lng: number;
           max_upload_size_mb: number;
           office_address: string | null;
           recaptcha_secret_key: string | null;
           recaptcha_site_key: string | null;
           site_name: string;
           site_tagline: string | null;
+          site_url: string | null;
           social_facebook: string | null;
           social_instagram: string | null;
           social_linkedin: string | null;
@@ -223,6 +234,8 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          ad_server_url?: string | null;
+          ads_enabled?: boolean;
           allowed_image_types?: string;
           contact_email?: string;
           contact_phone?: string | null;
@@ -230,16 +243,25 @@ export type Database = {
           default_agent_email?: string;
           enable_registration?: boolean;
           forward_inquiries_to_realtor?: boolean;
+          google_analytics_id?: string | null;
           google_maps_api_key?: string | null;
           id?: number;
           items_per_page?: number;
           maintenance_mode?: boolean;
+          map_bounds_enabled?: boolean;
+          map_bounds_ne_lat?: number;
+          map_bounds_ne_lng?: number;
+          map_bounds_sw_lat?: number;
+          map_bounds_sw_lng?: number;
+          map_center_lat?: number;
+          map_center_lng?: number;
           max_upload_size_mb?: number;
           office_address?: string | null;
           recaptcha_secret_key?: string | null;
           recaptcha_site_key?: string | null;
           site_name?: string;
           site_tagline?: string | null;
+          site_url?: string | null;
           social_facebook?: string | null;
           social_instagram?: string | null;
           social_linkedin?: string | null;
@@ -248,6 +270,8 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          ad_server_url?: string | null;
+          ads_enabled?: boolean;
           allowed_image_types?: string;
           contact_email?: string;
           contact_phone?: string | null;
@@ -255,16 +279,25 @@ export type Database = {
           default_agent_email?: string;
           enable_registration?: boolean;
           forward_inquiries_to_realtor?: boolean;
+          google_analytics_id?: string | null;
           google_maps_api_key?: string | null;
           id?: number;
           items_per_page?: number;
           maintenance_mode?: boolean;
+          map_bounds_enabled?: boolean;
+          map_bounds_ne_lat?: number;
+          map_bounds_ne_lng?: number;
+          map_bounds_sw_lat?: number;
+          map_bounds_sw_lng?: number;
+          map_center_lat?: number;
+          map_center_lng?: number;
           max_upload_size_mb?: number;
           office_address?: string | null;
           recaptcha_secret_key?: string | null;
           recaptcha_site_key?: string | null;
           site_name?: string;
           site_tagline?: string | null;
+          site_url?: string | null;
           social_facebook?: string | null;
           social_instagram?: string | null;
           social_linkedin?: string | null;

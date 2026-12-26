@@ -55,7 +55,12 @@ export const actions = {
 			const message = {
 				from: VITE_GOOGLE_EMAIL ? `${siteSettings.site_name} <${VITE_GOOGLE_EMAIL}>` : recipientEmail,
 				to: recipientEmail,
-				...createContactEmail({ name, email, message: body }),
+				...createContactEmail({
+					name,
+					email,
+					message: body,
+					siteName: siteSettings.site_name
+				}),
 			};
 
 			const sendEmail = async (message) => {

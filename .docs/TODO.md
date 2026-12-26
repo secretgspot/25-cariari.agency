@@ -31,7 +31,7 @@ Reviewed against the application source and project configuration on 2026-11-05.
 
 - [ ] Add static analysis/type checking and decide whether to migrate selected JavaScript files to TypeScript. Do not treat a wholesale migration as required.
 - [ ] Verify/regenerate `src/database.types.ts` from a reviewed canonical schema.
-- [ ] Expand tests for critical flows. Current tests use Node's test runner (40 unit tests across 11 suites); component and browser end-to-end coverage are not configured.
+- [ ] Expand tests for critical flows. Current tests use Node's test runner (43 unit tests across 12 suites); component and browser end-to-end coverage are not configured.
 - [ ] Standardize error handling where needed. A global error page and form/API error feedback already exist; separate Svelte error boundaries and generic retry mechanisms are not currently configured.
 - [ ] Add targeted retry/recovery only for operations that can safely be retried. User-facing toast/error feedback is already used in key form flows.
 

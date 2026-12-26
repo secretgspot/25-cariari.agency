@@ -548,9 +548,11 @@
 			</div>
 
 			<!-- Sponsor Ad / Partner Section -->
-			<div class="commercial-wrapper">
-				<Ad />
-			</div>
+			{#if page.data.siteSettings?.ads_enabled !== false}
+				<div class="commercial-wrapper">
+					<Ad />
+				</div>
+			{/if}
 		</aside>
 	</div>
 </article>

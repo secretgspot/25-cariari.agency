@@ -200,6 +200,7 @@ export const actions = {
 									email,
 									phone,
 									message,
+									siteName,
 								}),
 							},
 							(err, info) => {

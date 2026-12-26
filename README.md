@@ -68,6 +68,10 @@ Use Node.js `24.x` and create a `.env` file in `cariari-agency/` (do NOT commit 
 PUBLIC_SUPABASE_URL=https://<your-project-id>.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 
+# Optional Public Overrides (can also be configured in /admin/settings)
+PUBLIC_AD_SERVER_URL=
+PUBLIC_GOOGLE_ANALYTICS_ID=
+
 # Server Private Config
 SUPABASE_SERVICE_ROLE_KEY=<your-supabase-service-role-key>
 VITE_GOOGLE_EMAIL=<your-gmail-address>
