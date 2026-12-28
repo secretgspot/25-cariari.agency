@@ -1,7 +1,7 @@
 # Cariari Agency — Technical Status
 
 > **Reviewed:** 2026-12-25
-> **Evidence:** Repository source, local production build (`vite build`), Node unit test suite (43/43 passing across 12 suites), `svelte-autofixer`, live Supabase `site_settings` schema verification, read-only inspection of schema backups, and prior local/Vercel deployment verification.
+> **Evidence:** Repository source, local production build (`vite build`), Node unit test suite (47/47 passing across 13 suites), `svelte-autofixer`, live Supabase `site_settings` schema verification, read-only inspection of schema backups, and prior local/Vercel deployment verification.
 > **Not verified in this pass:** Restore of schema/data dumps to a separate Supabase project; live mobile/browser E2E pass after the latest white-label `site_settings`, `/account`, `/about` social links, `/admin/inquiries`, and `maintenance_mode` additions; MCP server inspector runtime check against updated `cariari-agency-mcp`.
 
 ## Current implementation
@@ -14,7 +14,7 @@
 | Admin Console | `/admin` hub, `/admin/stats` market intelligence, `/admin/inquiries`, `/admin/users` (create/edit/suspend/delete with property reassignment), and `/admin/settings` (`site_settings` including `site_url`, `google_analytics_id`, `ads_enabled`/`ad_server_url`, configurable map center & optional bounds, `enable_registration`, `maintenance_mode`). |
 | Authentication & Profile | Supabase SSR magic-link OTP authentication (`TokenVerification.svelte`), self-service `/account` profile editor (Name, Phone, Email), Exclusive Agency Mode (`enable_registration = false`), and `maintenance_mode` HTTP `503` gating (exempting `/login`, `/logout`, and Admins). |
 | API and SEO | Read-only `/api/properties` REST API (accepting `mls` and legacy `msl` alias, input validation & pagination), dynamic Schema.org JSON-LD in root `+layout.svelte`, and dynamic `/sitemap.xml` (filtering `is_active = true` listings) are implemented. |
-| Tests and deployment | Node built-in test runner (`npm test`: 43 tests across 12 suites) runs locally; Vercel builds the app on deployment. |
+| Tests and deployment | Node built-in test runner (`npm test`: 47 tests across 13 suites) runs locally; Vercel builds the app on deployment. |
 
 ## Performance measurements (2026-11-05 baseline)
 

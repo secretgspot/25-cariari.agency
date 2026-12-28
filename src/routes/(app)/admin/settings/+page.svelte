@@ -5,6 +5,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import Toggle from '#lib/Toggle.svelte';
 	import AdminBreadcrumb from '#lib/admin/AdminBreadcrumb.svelte';
+	import MapBoundsPicker from '#lib/map/MapBoundsPicker.svelte';
 	import { Button } from '#lib/buttons/index.js';
 	import { addToast } from '#lib/toasts/index.js';
 
@@ -366,73 +367,86 @@
 				</div>
 			</div>
 
-			<div class="grid-form">
-				<div class="field-group">
-					<label for="map_center_lat">Default Center Latitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_center_lat"
-						name="map_center_lat"
-						bind:value={settings.map_center_lat}
-					/>
-				</div>
+			<MapBoundsPicker
+				bind:centerLat={settings.map_center_lat}
+				bind:centerLng={settings.map_center_lng}
+				boundsEnabled={settings.map_bounds_enabled}
+				bind:swLat={settings.map_bounds_sw_lat}
+				bind:swLng={settings.map_bounds_sw_lng}
+				bind:neLat={settings.map_bounds_ne_lat}
+				bind:neLng={settings.map_bounds_ne_lng}
+			/>
 
-				<div class="field-group">
-					<label for="map_center_lng">Default Center Longitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_center_lng"
-						name="map_center_lng"
-						bind:value={settings.map_center_lng}
-					/>
-				</div>
+			<details class="advanced-coords">
+				<summary>Fine-tune exact coordinates (Optional)</summary>
+				<div class="grid-form">
+					<div class="field-group">
+						<label for="map_center_lat">Default Center Latitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_center_lat"
+							name="map_center_lat"
+							bind:value={settings.map_center_lat}
+						/>
+					</div>
 
-				<div class="field-group">
-					<label for="map_bounds_sw_lat">Southwest Bound Latitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_bounds_sw_lat"
-						name="map_bounds_sw_lat"
-						bind:value={settings.map_bounds_sw_lat}
-					/>
-				</div>
+					<div class="field-group">
+						<label for="map_center_lng">Default Center Longitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_center_lng"
+							name="map_center_lng"
+							bind:value={settings.map_center_lng}
+						/>
+					</div>
 
-				<div class="field-group">
-					<label for="map_bounds_sw_lng">Southwest Bound Longitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_bounds_sw_lng"
-						name="map_bounds_sw_lng"
-						bind:value={settings.map_bounds_sw_lng}
-					/>
-				</div>
+					<div class="field-group">
+						<label for="map_bounds_sw_lat">Southwest Bound Latitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_bounds_sw_lat"
+							name="map_bounds_sw_lat"
+							bind:value={settings.map_bounds_sw_lat}
+						/>
+					</div>
 
-				<div class="field-group">
-					<label for="map_bounds_ne_lat">Northeast Bound Latitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_bounds_ne_lat"
-						name="map_bounds_ne_lat"
-						bind:value={settings.map_bounds_ne_lat}
-					/>
-				</div>
+					<div class="field-group">
+						<label for="map_bounds_sw_lng">Southwest Bound Longitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_bounds_sw_lng"
+							name="map_bounds_sw_lng"
+							bind:value={settings.map_bounds_sw_lng}
+						/>
+					</div>
 
-				<div class="field-group">
-					<label for="map_bounds_ne_lng">Northeast Bound Longitude</label>
-					<input
-						type="number"
-						step="any"
-						id="map_bounds_ne_lng"
-						name="map_bounds_ne_lng"
-						bind:value={settings.map_bounds_ne_lng}
-					/>
+					<div class="field-group">
+						<label for="map_bounds_ne_lat">Northeast Bound Latitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_bounds_ne_lat"
+							name="map_bounds_ne_lat"
+							bind:value={settings.map_bounds_ne_lat}
+						/>
+					</div>
+
+					<div class="field-group">
+						<label for="map_bounds_ne_lng">Northeast Bound Longitude</label>
+						<input
+							type="number"
+							step="any"
+							id="map_bounds_ne_lng"
+							name="map_bounds_ne_lng"
+							bind:value={settings.map_bounds_ne_lng}
+						/>
+					</div>
 				</div>
-			</div>
+			</details>
 		</section>
 
 		<!-- 5. SYSTEM & ADVERTISING CONTROLS -->
@@ -830,6 +844,32 @@
 	}
 
 	/* System Toggles */
+	.advanced-coords {
+		margin-top: var(--size-4);
+		border-radius: var(--radius-2);
+		border: 1px solid var(--surface-3);
+		background: var(--surface-2);
+		padding: var(--size-2) var(--size-3);
+
+		summary {
+			cursor: pointer;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: var(--text-2);
+			user-select: none;
+			padding: var(--size-1) 0;
+
+			&:hover {
+				color: var(--accent);
+			}
+		}
+
+		&[open] summary {
+			margin-bottom: var(--size-3);
+			color: var(--text-1);
+		}
+	}
+
 	.system-toggles-grid {
 		display: flex;
 		flex-direction: column;
