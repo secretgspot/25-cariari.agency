@@ -37,24 +37,51 @@ function toFiniteNumber(val, fallback) {
 	return Number.isFinite(num) ? num : fallback;
 }
 
+let cachedGetSupabaseAdmin;
+
+async function resolveSettingsClient(fallbackSupabase, useAdminClient = true) {
+	if (useAdminClient) {
+		try {
+			if (!cachedGetSupabaseAdmin) {
+				const mod = await import('./supabaseAdmin.js');
+				cachedGetSupabaseAdmin = mod.getSupabaseAdmin;
+			}
+			const adminClient = cachedGetSupabaseAdmin();
+			if (adminClient) return adminClient;
+		} catch {
+			// Outside SvelteKit runtime (e.g. unit tests) or missing service key: fall back cleanly
+		}
+	}
+	return fallbackSupabase || null;
+}
+
 /**
- * Fetches row id=1 from `site_settings` and merges with safe defaults.
- * @param {import('@supabase/supabase-js').SupabaseClient | null | undefined} supabase
+ * Fetches row id=1 from `site_settings` (preferring server Service Role so public/anon routes
+ * never fall back to stale defaults due to RLS) and merges with safe defaults.
+ * @param {import('@supabase/supabase-js').SupabaseClient | null | undefined} [supabase]
+ * @param {{ useAdminClient?: boolean }} [options]
  * @returns {Promise<typeof DEFAULT_SITE_SETTINGS>}
  */
-export async function getSiteSettings(supabase) {
-	if (!supabase) {
+export async function getSiteSettings(supabase, { useAdminClient = true } = {}) {
+	const client = await resolveSettingsClient(supabase, useAdminClient);
+	if (!client) {
 		return { ...DEFAULT_SITE_SETTINGS };
 	}
 
 	try {
-		const { data, error } = await supabase
+		const { data, error } = await client
 			.from('site_settings')
 			.select('*')
 			.eq('id', 1)
 			.maybeSingle();
 
-		if (error || !data) {
+		if (error) {
+			console.error('⚠️ Failed to load site_settings:', error.message);
+			return { ...DEFAULT_SITE_SETTINGS };
+		}
+
+		if (!data) {
+			console.warn('⚠️ site_settings row id=1 not found or blocked by RLS; using defaults.');
 			return { ...DEFAULT_SITE_SETTINGS };
 		}
 
@@ -92,7 +119,27 @@ export async function getSiteSettings(supabase) {
 				DEFAULT_SITE_SETTINGS.map_bounds_ne_lng
 			)
 		};
-	} catch {
+	} catch (err) {
+		console.error('⚠️ Unexpected error loading site_settings:', err);
 		return { ...DEFAULT_SITE_SETTINGS };
 	}
+}
+
+/**
+ * Projects `siteSettings` to fields intended for public browser serialization,
+ * keeping internal inquiry-routing addresses and admin metadata server-only.
+ * @param {Record<string, any> | null | undefined} siteSettings
+ * @param {{ includeContactEmail?: boolean }} [options]
+ */
+export function toPublicSiteSettings(siteSettings, { includeContactEmail = false } = {}) {
+	const merged = { ...DEFAULT_SITE_SETTINGS, ...(siteSettings || {}) };
+	const {
+		contact_email,
+		default_agent_email: _defaultAgentEmail,
+		forward_inquiries_to_realtor: _forwardInquiries,
+		updated_by: _updatedBy,
+		...publicFields
+	} = merged;
+
+	return includeContactEmail ? { ...publicFields, contact_email } : publicFields;
 }

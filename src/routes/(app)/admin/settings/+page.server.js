@@ -15,7 +15,9 @@ export async function load(event) {
 		error(403, 'Unauthorized: Administrator access required');
 	}
 
-	const settings = await getSiteSettings(event.locals.supabase);
+	const settings = event.locals.getSiteSettings
+		? await event.locals.getSiteSettings()
+		: await getSiteSettings(event.locals.supabase);
 
 	return {
 		settings,

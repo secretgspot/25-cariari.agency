@@ -1,4 +1,4 @@
-import { getSiteSettings } from '#lib/server/siteSettings.js';
+import { getSiteSettings, toPublicSiteSettings } from '#lib/server/siteSettings.js';
 import { isMaintenanceExemptPath } from '#lib/server/maintenance.js';
 
 /** @type {import('./$types').LayoutServerLoad} */
@@ -22,7 +22,9 @@ export async function load({ locals, url }) {
 		is_admin,
 		is_agent,
 		allow_private_access,
-		siteSettings,
+		siteSettings: toPublicSiteSettings(siteSettings, {
+			includeContactEmail: maintenanceBlocked || Boolean(is_admin)
+		}),
 		maintenanceMode,
 		maintenanceBlocked
 	};

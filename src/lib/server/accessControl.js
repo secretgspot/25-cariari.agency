@@ -1,3 +1,5 @@
+import { getSiteSettings } from './siteSettings.js';
+
 /**
  * Role and Private-Access Control Helpers
  * Pure functions + server query helpers for admin/agent/private authorization.
@@ -101,18 +103,8 @@ export function evaluateLoginAccess(existingUser, allowPrivateAccess) {
  * @returns {Promise<boolean>}
  */
 export async function getAllowPrivateAccess(supabase) {
-	try {
-		const { data, error } = await supabase
-			.from('site_settings')
-			.select('enable_registration')
-			.eq('id', 1)
-			.maybeSingle();
-
-		if (error || !data) return true;
-		return data.enable_registration ?? true;
-	} catch {
-		return true;
-	}
+	const settings = await getSiteSettings(supabase);
+	return settings.enable_registration ?? true;
 }
 
 /**

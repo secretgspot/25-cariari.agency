@@ -46,7 +46,9 @@ export const actions = {
 				return fail(400, { error: true, message: 'Please provide a valid name and email address.' });
 			}
 
-			const siteSettings = await getSiteSettings(locals?.supabase);
+			const siteSettings = locals?.getSiteSettings
+				? await locals.getSiteSettings()
+				: await getSiteSettings(locals?.supabase);
 			const recipientEmail =
 				siteSettings.contact_email && isValidEmail(siteSettings.contact_email)
 					? siteSettings.contact_email

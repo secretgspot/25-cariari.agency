@@ -5,6 +5,7 @@ import { createInquiryEmail } from '#lib/utils/emailTemplates.server.js';
 import { applyRateLimit } from '#lib/utils/rateLimit.js';
 import { escapeHtml, isValidEmail, readTextField } from '#lib/utils/formFields.server.js';
 import { canAccessPropertyInquiry } from '#lib/server/inquiries.js';
+import { getSiteSettings } from '#lib/server/siteSettings.js';
 import { getSupabaseAdmin } from '#lib/server/supabaseAdmin.js';
 
 /** @type {import('./$types').PageServerLoad} */
@@ -172,11 +173,9 @@ export const actions = {
 
 		// Send email notification based on site settings lead routing preference
 		try {
-			const { data: settings } = await supabaseClient
-				.from('site_settings')
-				.select('site_name, forward_inquiries_to_realtor, contact_email, default_agent_email')
-				.eq('id', 1)
-				.single();
+			const settings = event.locals.getSiteSettings
+				? await event.locals.getSiteSettings()
+				: await getSiteSettings(supabaseClient);
 
 			const siteName = settings?.site_name || 'Cariari Agency';
 			const forwardToRealtor = settings?.forward_inquiries_to_realtor === true;

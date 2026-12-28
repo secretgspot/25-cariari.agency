@@ -10,7 +10,9 @@ import { isEmpty } from '#lib/utils/validators.js';
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ url, locals }) {
 	const redirectTo = url.searchParams.get('redirectTo');
-	const allowPrivateAccess = await getAllowPrivateAccess(locals.supabase);
+	const allowPrivateAccess = locals.getSiteSettings
+		? (await locals.getSiteSettings()).enable_registration ?? true
+		: await getAllowPrivateAccess(locals.supabase);
 	return { redirectTo, allowPrivateAccess };
 }
 
@@ -24,7 +26,9 @@ export const actions = {
 			return fail(400, { error: 'Email address cannot be empty.', email });
 		}
 
-		const allowPrivateAccess = await getAllowPrivateAccess(locals.supabase);
+		const allowPrivateAccess = locals.getSiteSettings
+			? (await locals.getSiteSettings()).enable_registration ?? true
+			: await getAllowPrivateAccess(locals.supabase);
 
 		let existingUser = null;
 		try {
